@@ -1,0 +1,53 @@
+﻿@model UserDTO
+
+@{
+    var avatar = !string.IsNullOrWhiteSpace(Model.ImageFileName)
+        ? Url.Content("~/images/" + Model.ImageFileName)
+        : Url.Content("~/sneat/assets/img/avatars/1.png");
+}
+
+<li class="nav-item navbar-dropdown dropdown-user dropdown">
+    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+        <div class="avatar">
+            <img src="@avatar" alt="Profil fotoğrafı" class="width: 40px; height: 40px; object-fit: cover"
+                 style="object-fit: cover;" />
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item" href="#">
+                <div class="d-flex">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="avatar">
+                            <img src="@avatar" alt="Profil fotoğrafı" class="width: 40px; height: 40px; object-fit: cover"
+                                 style="object-fit: cover;" />
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="fw-semibold d-block">@Model.FirstName @Model.LastName</span>
+                        <small class="text-muted">@Model.Role</small>
+                    </div>
+                </div>
+            </a>
+        </li>
+        <li><div class="dropdown-divider"></div></li>
+        <li>
+            <a asp-area="Admin" asp-controller="Profile" asp-action="Index" class="dropdown-item">
+                <i class="bx bx-user me-2"></i><span class="align-middle">Profilim</span>
+            </a>
+        </li>
+        <li>
+            
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="dropdown-item">
+                <i class="bx bx-home-alt me-2"></i> <span class="align-middle">Siteye Dön</span>
+            </a>
+        </li>
+        <li><div class="dropdown-divider"></div></li>
+        <li>
+            <a class="dropdown-item" asp-area="Admin" asp-controller="Auth" asp-action="Logout">
+                <i class="bx bx-power-off me-2"></i><span class="align-middle">Çıkış Yap</span>
+            </a>
+        </li>
+    </ul>
+</li>
+<!--/ User -->

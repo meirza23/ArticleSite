@@ -1,0 +1,98 @@
+﻿@model ArticleAddDTO
+
+@{
+    ViewData["Title"] = "Makale Ekle";
+}
+
+<h4 class="fw-bold py-3 mb-4">
+    <span class="text-muted fw-light">Makale Yönetimi /</span> Makale Ekle
+</h4>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Article" asp-action="Add" method="post" enctype="multipart/form-data">
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">Başlık</label>
+                        <input asp-for="Title" class="form-control" placeholder="Makale başlığı" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label">Kategori</label>
+
+                        <div class="input-group">
+                            <select asp-for="CategoryId" class="form-select"
+                                    asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+                                <option value="">Kategori seçiniz</option>
+                            </select>
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#categoryAddModal">
+                                <i class="bx bx-plus"></i> Kategori Ekle
+                            </button>
+                        </div>
+
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Content" class="form-label">İçerik</label>
+                        <textarea asp-for="Content" class="form-control" rows="10" placeholder="Makale içeriği"></textarea>
+                        <span asp-validation-for="Content" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Photo" class="form-label">Resim Seçiniz</label>
+                        <input asp-for="Photo" class="form-control" type="file" accept="image/*" />
+                        <span asp-validation-for="Photo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-area="Admin" asp-controller="Article" asp-action="Index" class="btn btn-outline-secondary">Geri Dön</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kategori Ekle Modal -->
+<div class="modal fade" id="categoryAddModal" tabindex="-1" aria-labelledby="categoryAddModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoryAddModalLabel">Kategori Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <label for="newCategoryName" class="form-label">Kategori Adı</label>
+                <input type="text" id="newCategoryName" class="form-control" placeholder="Kategori adı" />
+                <span id="newCategoryError" class="text-danger small"></span>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="cancelCategoryBtn" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-primary" id="saveCategoryBtn"
+                        data-url="@Url.Action("AddAjax", "Category", new { area = "Admin" })">
+                    Kaydet
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/articleAdd.js"></script>
+}

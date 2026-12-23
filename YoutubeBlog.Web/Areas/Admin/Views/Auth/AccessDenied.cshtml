@@ -1,0 +1,131 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr" class="layout-wide customizer-hide" data-assets-path="~/sneat/assets/" data-template="vertical-menu-template-free">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Yetkisiz Erişim - YoutubeBlog</title>
+
+    <link rel="icon" type="image/x-icon" href="~/sneat/assets/img/favicon/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" />
+
+    <link rel="stylesheet" href="~/sneat/assets/vendor/fonts/boxicons.css" />
+    <link rel="stylesheet" href="~/sneat/assets/vendor/css/core.css" class="template-customizer-core-css" />
+    <link rel="stylesheet" href="~/sneat/assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/sneat/assets/css/demo.css" />
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f9;
+            padding: 2rem 1rem;
+        }
+
+        .denied-card {
+            max-width: 480px;
+            width: 100%;
+            background: #fff;
+            border-radius: 1.25rem;
+            box-shadow: 0 1rem 2.5rem rgba(0,0,0,.08);
+            padding: 2.5rem 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .denied-image {
+            width: 100%;
+            max-width: 300px;
+            border-radius: .875rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .denied-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .375rem;
+            background: rgba(255,62,29,.1);
+            color: #ff3e1d;
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            padding: .375rem .75rem;
+            border-radius: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .denied-title {
+            font-size: 1.375rem;
+            font-weight: 600;
+            margin-bottom: .625rem;
+        }
+
+        .denied-text {
+            color: #a5a3ae;
+            font-size: .9375rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .denied-divider {
+            border-top: 1px solid #eceef1;
+            margin-top: 1.75rem;
+            padding-top: 1rem;
+        }
+
+        .denied-logout {
+            color: #a5a3ae;
+            font-size: .8125rem;
+            text-decoration: none;
+        }
+
+            .denied-logout:hover {
+                color: #ff3e1d;
+            }
+    </style>
+
+    <script src="~/sneat/assets/vendor/js/helpers.js"></script>
+    <script src="~/sneat/assets/js/config.js"></script>
+</head>
+
+<body>
+
+    <div class="denied-card">
+
+        <img src="~/images/auth-images/accessdenied.png" alt="" class="denied-image" />
+
+        <div class="denied-badge">
+            <i class="bx bx-lock-alt"></i> HATA 403
+        </div>
+
+        <h1 class="denied-title">Bu sayfaya erişim yetkiniz yok</h1>
+
+        <p class="denied-text">
+            Görüntülemek istediğiniz sayfa için gerekli role sahip değilsiniz.
+            Yanlışlık olduğunu düşünüyorsanız sistem yöneticinizle iletişime geçin.
+        </p>
+
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-primary d-grid w-100 py-2">
+            <span><i class="bx bx-home-circle me-1"></i> Panele Dön</span>
+        </a>
+
+        <div class="denied-divider">
+            <a asp-area="Admin" asp-controller="Auth" asp-action="Logout" class="denied-logout">
+                Farklı bir hesapla giriş yap
+            </a>
+        </div>
+
+    </div>
+
+    <script src="~/sneat/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="~/sneat/assets/vendor/libs/popper/popper.js"></script>
+    <script src="~/sneat/assets/vendor/js/bootstrap.js"></script>
+    <script src="~/sneat/assets/js/main.js"></script>
+</body>
+</html>

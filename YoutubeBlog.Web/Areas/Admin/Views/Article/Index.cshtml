@@ -1,0 +1,80 @@
+﻿@model List<ArticleDTO>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="mb-0">Makale Yönetimi</h5>
+            <small class="text-muted">Tüm makaleler</small>
+        </div>
+        
+                <a class="btn btn-primary" asp-area="Admin" asp-controller="Article" asp-action="Add">
+                    <i class="bx bx-plus me-1"></i> Makale Ekle
+                </a>
+            
+        
+    </div>
+
+    <div class="table-responsive text-nowrap">
+        <table class="table table-hover align-middle" id="article-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Başlık</th>
+                    <th>Kategori</th>
+                    <th>Oluşturulma</th>
+                    <th>Oluşturan</th>
+                    <th>Durum</th>
+                    
+                            <th class="text-end">İşlemler</th>
+                        
+                    
+                    
+                </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-6">Henüz makale yok.</td>
+                    </tr>
+                }
+
+                @foreach (var article in Model)
+                {
+                    <tr data-id="@article.Id">
+                        <td><span class="fw-semibold">@article.Title</span></td>
+                        <td><span class="badge bg-label-primary">@(article.Category?.Name ?? "-")</span></td>
+                        <td>@article.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@(string.IsNullOrWhiteSpace(article.CreatedBy) ? "-" : article.CreatedBy)</td>
+                        <td>
+                            @if (article.IsDeleted)
+                            {
+                                <span class="badge bg-label-danger">Silindi</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-label-success">Aktif</span>
+                            }
+                        </td>
+                        
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary px-2" title="Düzenle"
+                                       asp-area="Admin" asp-controller="Article" asp-action="Update" asp-route-articleId="@article.Id">
+                                        <i class="bx bx-edit-alt"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-danger px-2 delete-article" title="Sil"
+                                       asp-area="Admin" asp-controller="Article" asp-action="Delete" asp-route-articleId="@article.Id">
+                                        <i class="bx bx-trash"></i>
+                                    </a>
+                                </td>
+                            
+                        
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/articleIndex.js"></script>
+}

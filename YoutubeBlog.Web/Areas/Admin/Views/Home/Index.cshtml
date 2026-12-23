@@ -1,0 +1,67 @@
+﻿@model List<ArticleDTO>
+
+<div class="row">
+
+    <!-- Grafik -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+
+            <div class="card-header">
+                <h5 class="m-0">@DateTime.Now.Year Yılının Makale Yayınlama Analizi</h5>
+            </div>
+
+            <div id="customTotalRevenueChart" class="px-3"></div>
+
+        </div>
+    </div>
+
+    <!-- İstatistik kartları -->
+    <div class="col-lg-4 mb-4">
+        <div class="row g-4 h-100">
+
+            <div class="col-6">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column justify-content-center text-center">
+                        <div class="avatar mx-auto mb-3">
+                            <span class="avatar-initial rounded bg-label-primary">
+                                <i class="bx bx-news"></i>
+                            </span>
+                        </div>
+                        <span class="d-block text-muted small mb-1">Toplam Makale</span>
+                        <h3 class="mb-0" id="totalArticleCount">—</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column justify-content-center text-center">
+                        <div class="avatar mx-auto mb-3">
+                            <span class="avatar-initial rounded bg-label-info">
+                                <i class="bx bx-category"></i>
+                            </span>
+                        </div>
+                        <span class="d-block text-muted small mb-1">Toplam Kategori</span>
+                        <h3 class="mb-0" id="totalCategoryCount">—</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        var app = {
+            Urls: {
+                yearlyArticlesUrl: "@Url.Action("YearlyArticleCounts", "Home", new { area = "Admin" })",
+                totalArticleCountUrl: "@Url.Action("TotalArticleCount", "Home", new { area = "Admin" })",
+                totalCategoryCountUrl: "@Url.Action("TotalCategoryCount", "Home", new { area = "Admin" })"
+            }
+        };
+    </script>
+
+    <script src="~/js/dashboard-index.js"></script>
+}

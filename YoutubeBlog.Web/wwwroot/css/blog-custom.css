@@ -1,0 +1,81 @@
+/* Stand Blog şablonuna ek düzeltmeler. Şablonun kendi CSS'inden SONRA yüklenmeli. */
+
+/* Header ile ilk yazı arasındaki boşluk */
+section.blog-posts {
+    padding-top: 60px;
+}
+
+/* Bütün kart resimleri aynı yükseklikte, ezilmeden */
+.blog-posts .blog-post .blog-thumb img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Yazar, tarih, okunma: şablondaki gibi gri, ikonlar turuncu */
+.blog-posts .blog-post ul.post-info li {
+    font-size: 14px;
+    color: #aaa;
+}
+
+    .blog-posts .blog-post ul.post-info li i {
+        color: #f48840;
+    }
+
+/* Boşluksuz uzun metin karttan taşmasın */
+.blog-posts .blog-post .down-content h4,
+.blog-posts .blog-post .down-content p {
+    overflow-wrap: anywhere;
+}
+
+/* Sayfa numaraları: Bootstrap mavisi yerine şablonun turuncusu */
+.blog-posts .pagination .page-link {
+    color: #20232e;
+    border-color: #eee;
+    padding: 10px 16px;
+    font-size: 14px;
+}
+
+    .blog-posts .pagination .page-link:hover {
+        color: #f48840;
+        background-color: #fff;
+    }
+
+    .blog-posts .pagination .page-link:focus {
+        box-shadow: 0 0 0 3px rgba(244, 136, 64, .25);
+    }
+
+.blog-posts .pagination .page-item.active .page-link {
+    color: #fff;
+    background-color: #f48840;
+    border-color: #f48840;
+}
+
+/* Detay sayfası: daha büyük resim, daha rahat okuma */
+.blog-posts .post-detail .blog-thumb img {
+    height: 440px;
+}
+
+.blog-posts .post-detail .down-content h4 {
+    font-size: 30px;
+    line-height: 1.3;
+}
+
+.blog-posts .post-detail .down-content p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #444;
+}
+
+/* Telefon */
+@media (max-width: 767px) {
+    .blog-posts .blog-post .blog-thumb img,
+    .blog-posts .post-detail .blog-thumb img {
+        height: 220px;
+    }
+
+    .blog-posts .post-detail .down-content h4 {
+        font-size: 24px;
+    }
+}

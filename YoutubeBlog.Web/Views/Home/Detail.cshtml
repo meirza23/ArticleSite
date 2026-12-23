@@ -1,0 +1,45 @@
+﻿@model ArticleDTO
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="blog-posts">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="all-blog-posts">
+                    <div class="blog-post post-detail">
+                        <div class="blog-thumb">
+                            <img src="@Url.Content("~/images/" + (string.IsNullOrWhiteSpace(Model.Image?.FileName) ? "article-images/no-image.jpg" : Model.Image.FileName))" alt="@Model.Title">
+                        </div>
+                        <div class="down-content">
+                            <h4>@Model.Title</h4>
+                            <ul class="post-info">
+                                <li><i class="fa fa-user mr-1"></i> @Model.User.FirstName @Model.User.LastName</li>
+                                <li><i class="fa fa-calendar mr-1"></i> @Model.CreatedDate.ToString("dd/MM/yyyy")</li>
+                                <li><i class="fa fa-eye mr-1"></i> @Model.ViewCount</li>
+                            </ul>
+                            <p style="white-space: pre-line;">@Model.Content</p>
+                            <div class="post-options">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <ul class="post-tags">
+                                            <li><i class="fa fa-tags"></i></li>
+                                            <li><a href="#">@Model.Category.Name</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-6">
+                                        <ul class="post-share">
+                                            <li><i class="fa fa-arrow-left"></i></li>
+                                            <li><a asp-controller="Home" asp-action="Index">Yazılara Dön</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

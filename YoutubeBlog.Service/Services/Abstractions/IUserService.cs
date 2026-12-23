@@ -1,0 +1,23 @@
+﻿using FluentValidation.Results;
+using Microsoft.AspNetCore.Identity;
+using YoutubeBlog.Entity.DTOs.Users;
+using YoutubeBlog.Entity.Entities;
+
+namespace YoutubeBlog.Service.Services.Abstractions
+{
+    public interface IUserService
+    {
+        Task<List<UserDTO>> GetAllUsersWithRoleAsync();
+        Task<List<AppRole>> GetAllRolesAsync();
+        Task<AppUser?> GetAppUserByIdAsync(Guid userId);
+        Task<string> GetUserRoleAsync(AppUser user);
+        Task<UserUpdateDTO?> GetUserUpdateDTOAsync(Guid userId);
+
+        Task<(IdentityResult identityResult, ValidationResult validationResult)> CreateUserAsync(UserAddDTO userAddDTO);
+        Task<(IdentityResult identityResult, ValidationResult validationResult)> UpdateUserAsync(UserUpdateDTO userUpdateDTO);
+        Task<IdentityResult> DeleteUserAsync(Guid userId);
+
+        Task<UserProfileDTO?> GetCurrentUserProfileAsync();
+        Task<IdentityResult> UpdateCurrentUserProfileAsync(UserProfileDTO userProfileDTO);
+    }
+}

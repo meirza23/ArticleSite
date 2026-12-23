@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="YoutubeBlog.Core/YoutubeBlog.Core.csproj" />
+  <Project Path="YoutubeBlog.Data/YoutubeBlog.Data.csproj" />
+  <Project Path="YoutubeBlog.Entity/YoutubeBlog.Entity.csproj" />
+  <Project Path="YoutubeBlog.Service/YoutubeBlog.Service.csproj" />
+  <Project Path="YoutubeBlog.Web/YoutubeBlog.Web.csproj" />
+</Solution>
