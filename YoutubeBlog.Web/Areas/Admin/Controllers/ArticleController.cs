@@ -105,7 +105,8 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(articleUpdateDTO);
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid articleId)
         {
             var title = await articleService.SafeDeleteArticleAsync(articleId);
@@ -113,12 +114,28 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoDelete(Guid articleId)
         {
             var title = await articleService.UndoDeleteArticleAsync(articleId);
             Success($"{title} başlıklı makale başarıyla geri alındı.");
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> HardDelete(Guid articleId)
+        {
+
+            var (success, message) = await articleService.HardDeleteArticleAsync(articleId);
+
+            if (success)
+                toast.AddSuccessToastMessage(message, new ToastrOptions { Title = "Başarılı" });
+            else
+                toast.AddErrorToastMessage(message, new ToastrOptions { Title = "Silinemedi" });
+
+            return RedirectToAction("DeletedArticles");
         }
 
     }

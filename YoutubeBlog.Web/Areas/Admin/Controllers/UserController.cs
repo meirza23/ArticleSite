@@ -85,6 +85,8 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(userUpdateDTO);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid userId)
         {
             var result = await userService.DeleteUserAsync(userId);

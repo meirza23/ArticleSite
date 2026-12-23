@@ -51,6 +51,13 @@
                                asp-area="Admin" asp-controller="Category" asp-action="UndoDelete" asp-route-categoryId="@category.Id">
                                 <i class="bx bx-undo me-1"></i> Geri Al
                             </a>
+                            <form asp-area="Admin" asp-controller="Category" asp-action="HardDelete" asp-route-categoryId="@category.Id"
+                                  method="post" class="d-inline"
+                                  data-confirm="Kategori kalıcı olarak silinecek, geri alınamaz.">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bx bx-trash"></i> Sil
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 }

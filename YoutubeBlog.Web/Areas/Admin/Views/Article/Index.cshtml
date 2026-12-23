@@ -61,10 +61,13 @@
                                        asp-area="Admin" asp-controller="Article" asp-action="Update" asp-route-articleId="@article.Id">
                                         <i class="bx bx-edit-alt"></i>
                                     </a>
-                                    <a class="btn btn-sm btn-outline-danger px-2 delete-article" title="Sil"
-                                       asp-area="Admin" asp-controller="Article" asp-action="Delete" asp-route-articleId="@article.Id">
-                                        <i class="bx bx-trash"></i>
-                                    </a>
+                            <form asp-area="Admin" asp-controller="Article" asp-action="Delete" asp-route-articleId="@article.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu makaleyi silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bx bx-trash"></i> Sil
+                                </button>
+                            </form>
                                 </td>
                             
                         

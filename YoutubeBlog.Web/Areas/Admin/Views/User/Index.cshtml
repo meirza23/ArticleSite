@@ -64,10 +64,13 @@
                                asp-area="Admin" asp-controller="User" asp-action="Update" asp-route-userId="@user.Id">
                                 <i class="bx bx-edit-alt"></i>
                             </a>
-                            <a class="btn btn-sm btn-outline-danger px-2 delete-user" title="Sil"
-                               asp-area="Admin" asp-controller="User" asp-action="Delete" asp-route-userId="@user.Id">
-                                <i class="bx bx-trash"></i>
-                            </a>
+                            <form asp-area="Admin" asp-controller="User" asp-action="Delete" asp-route-userId="@user.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu makaleyi silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bx bx-trash"></i> Sil
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 }

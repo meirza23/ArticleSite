@@ -113,5 +113,22 @@ namespace YoutubeBlog.Service.Services.Concretes
 
             return map.Take(24).ToList();
         }
+        public async Task<(bool success,string message)> HardDeleteCategoryAsync(Guid categoryId)
+        {
+            var category = await unitOfWork.GetRepository<Category>().GetByGuidAsync(categoryId);
+
+            if (category is null || !category.IsDeleted)
+                return (false, "Kategori çöp kutusunda bulunamadı.");
+                
+            var articleCount = await unitOfWork.GetRepository<Article>().CountAsync(x=>x.CategoryId == categoryId);
+
+            if(articleCount > 0)
+                return (false, $"{category.Name} kategorisinde {articleCount} makale var, silinemez.");
+
+            await unitOfWork.GetRepository<Category>().DeleteAsync(category);
+            await unitOfWork.SaveAsync();
+
+            return (true, $"{category.Name} kategorisi kalıcı olarak silindi.");
+        }
     }
 }

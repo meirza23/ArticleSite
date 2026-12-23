@@ -215,8 +215,33 @@ namespace YoutubeBlog.Service.Services.Concretes
         {
             var article = await unitOfWork.GetRepository<Article>()
                 .GetAsync(x => !x.IsDeleted && x.Id == articleId, x => x.Category, i => i.Image, u => u.User);
-
+           
             return mapper.Map<ArticleDTO>(article);
+        }
+
+        public async Task<List<ArticleDTO>> GetMostReadArticlesAsync(int count = 3)
+        {
+            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(x => !x.IsDeleted);
+
+            var mostRead = articles
+                .OrderByDescending(x => x.ViewCount)
+                .ThenByDescending(x => x.CreatedDate)
+                .Take(count)
+                .ToList();
+
+            return mapper.Map<List<ArticleDTO>>(mostRead);
+        }
+        public async Task<(bool success, string message)> HardDeleteArticleAsync(Guid articleId)
+        {
+            var article = await unitOfWork.GetRepository<Article>().GetByGuidAsync(articleId);
+
+            if (article is null || !article.IsDeleted)
+                return (false, "Makale çöp kutusunda bulunamadı.");
+
+            await unitOfWork.GetRepository<Article>().DeleteAsync(article);
+            await unitOfWork.SaveAsync();
+
+            return (true, $"{article.Title} adlı makale kalıcı olarak silindi.");
         }
     }
 }

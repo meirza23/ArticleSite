@@ -15,6 +15,8 @@ namespace YoutubeBlog.Service.Services.Abstractions
         Task<ArticleListDTO> GetAllByPagingAsync(Guid? categoryId, int currentPage = 1, int pageSize = 3, bool isAscending = false);
         Task<ArticleListDTO> SearchAsync(string keyword, int currentPage = 1, int pageSize = 3, bool isAscending = false);
         Task<ArticleDTO> GetArticleDetailForVisitorAsync(Guid articleId);
+        Task<List<ArticleDTO>> GetMostReadArticlesAsync(int count = 3);
+        Task<(bool success, string message)> HardDeleteArticleAsync(Guid categoryId);
 
     }
 }

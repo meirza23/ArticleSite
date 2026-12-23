@@ -49,10 +49,13 @@
                                asp-area="Admin" asp-controller="Article" asp-action="UndoDelete" asp-route-articleId="@article.Id">
                                 <i class="bx bx-undo me-1"></i> Geri Al
                             </a>
-                            <a class="btn btn-sm btn-outline-danger hard-delete-article"
-                               asp-area="Admin" asp-controller="Article" asp-action="HardDelete" asp-route-articleId="@article.Id">
-                                <i class="bx bx-trash"></i>
-                            </a>
+                            <form asp-area="Admin" asp-controller="Article" asp-action="HardDelete" asp-route-articleId="@article.Id"
+                                  method="post" class="d-inline"
+                                  data-confirm="Makale kalıcı olarak silinecek, geri alınamaz.">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bx bx-trash"></i> Sil
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 }

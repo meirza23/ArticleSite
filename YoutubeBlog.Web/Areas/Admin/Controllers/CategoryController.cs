@@ -117,7 +117,8 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(categoryUpdateDTO);
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid categoryId)
         {
             var title = await categoryService.SafeDeleteCategoryAsync(categoryId);
@@ -125,12 +126,28 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoDelete(Guid categoryId)
         {
             var title = await categoryService.UndoDeleteCategoryAsync(categoryId);
             Success($"{title} isimli kategori başarıyla geri alındı.");
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> HardDelete(Guid categoryId)
+        {
+
+            var (success,message) = await categoryService.HardDeleteCategoryAsync(categoryId);
+            
+            if(success)
+                toast.AddSuccessToastMessage(message, new ToastrOptions { Title = "Başarılı" });
+            else
+                toast.AddErrorToastMessage(message, new ToastrOptions { Title = "Silinemedi" });
+
+            return RedirectToAction("DeletedCategories");
         }
 
     }
