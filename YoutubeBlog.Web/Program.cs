@@ -84,21 +84,6 @@ builder.Services.AddSession();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-    var user = await userManager.FindByEmailAsync("admin@example.com");
-    if (user != null)
-    {
-        var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        var resetResult = await userManager.ResetPasswordAsync(user, token, "Admin123!");
-        if (!resetResult.Succeeded)
-        {
-            throw new Exception(string.Join(" | ", resetResult.Errors.Select(e => e.Description)));
-        }
-    }
-}
-
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

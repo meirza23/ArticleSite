@@ -135,6 +135,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = RoleConsts.AdminOrModerator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> HardDelete(Guid categoryId)
