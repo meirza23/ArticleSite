@@ -24,7 +24,7 @@ namespace YoutubeBlog.Web.Areas.Admin.ViewComponents
             var userId = UserClaimsPrincipal.GetLoggedInUserId();
 
             var user = await userManager.Users
-                .Include(u => u.Image)                       // ← görseli beraber getir
+                .Include(u => u.Image)                       
                 .FirstOrDefaultAsync(u => u.Id == userId);
 
             if (user is null)
@@ -34,7 +34,7 @@ namespace YoutubeBlog.Web.Areas.Admin.ViewComponents
 
             var roles = await userManager.GetRolesAsync(user);
             map.Role = string.Join(", ", roles);
-            map.ImageFileName = user.Image?.FileName;        // ← dosya adını aktar
+            map.ImageFileName = user.Image?.FileName;        
 
             return View(map);
         }

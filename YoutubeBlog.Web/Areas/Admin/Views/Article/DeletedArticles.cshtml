@@ -51,7 +51,7 @@
                                     <i class="bx bx-undo me-1"></i> Geri Al
                                 </button>
                             </form>
-                            @if (User.IsInRole("Admin"))
+                            @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                             {
                                 <form asp-area="Admin" asp-controller="Article" asp-action="HardDelete" asp-route-articleId="@article.Id"
                                       method="post" class="d-inline"

@@ -142,10 +142,19 @@ namespace YoutubeBlog.Service.Services.Concretes
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(user, "User");
-                await SendConfirmationMailAsync(user);
+
+                try
+                {
+                    await SendConfirmationMailAsync(user);
+                }
+                catch
+                {
+                    await userManager.DeleteAsync(user);
+                    return (Fail("Doğrulama maili gönderilemedi, lütfen tekrar deneyin."), validation);
+                }
             }
-                
-            
+
+
             return (result, validation);
 
         }
@@ -310,8 +319,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             user.FirstName = userProfileDTO.FirstName;
             user.LastName = userProfileDTO.LastName;
             user.PhoneNumber = userProfileDTO.PhoneNumber;
-            user.Email = userProfileDTO.Email;
-            user.UserName = userProfileDTO.Email;
+            //user.Email = userProfileDTO.Email;
+            //user.UserName = userProfileDTO.Email;
 
             var result = await userManager.UpdateAsync(user);
 
