@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using YoutubeBlog.Entity.DTOs.Users;
 using YoutubeBlog.Entity.Entities;
+using YoutubeBlog.Service.Extensions;
+using YoutubeBlog.Service.Services.Abstractions;
+using YoutubeBlog.Service.Services.Concretes;
 
 namespace YoutubeBlog.Web.Areas.Admin.Controllers
 {
@@ -11,12 +14,13 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
     {
         private readonly UserManager<AppUser> userManager;
         private readonly SignInManager<AppUser> signInManager;
+        private readonly IUserService userService;
 
-        public AuthController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager)
+        public AuthController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager,IUserService userService)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
-
+            this.userService = userService;
         }
         [HttpGet]
 
@@ -55,6 +59,31 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             {
                 return View(userLoginDTO);
             }
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult Register() => View(new RegisterDTO());
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterDTO registerDTO)
+        {
+            if (!ModelState.IsValid)
+                return View(registerDTO);
+
+            var (identityResult, validationResult) = await userService.RegisterUserAsync(registerDTO);
+
+            if (identityResult.Succeeded)                         
+            {
+                TempData["RegisterMessage"] = "Kaydınız oluşturuldu, giriş yapabilirsiniz.";
+                return RedirectToAction("Login");                   
+            }
+
+            validationResult.AddToModelState(ModelState);
+            identityResult.AddToIdentityModelState(ModelState);
+
+            return View(registerDTO);
         }
 
         [Authorize]

@@ -15,6 +15,7 @@ namespace YoutubeBlog.Web.ViewComponents
 
         public async Task<IViewComponentResult> InvokeAsync(Guid articleId)
         {
+            ViewBag.ArticleId = articleId;
             var comments = await commentService.GetApprovedCommentsAsync(articleId);
             return View(comments);
         }

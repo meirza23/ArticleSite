@@ -97,8 +97,7 @@ namespace YoutubeBlog.Service.Services.Concretes
         }
 
 
-        public async Task<(IdentityResult identityResult, ValidationResult validationResult)>
-            CreateUserAsync(UserAddDTO userAddDTO)
+        public async Task<(IdentityResult identityResult, ValidationResult validationResult)> CreateUserAsync(UserAddDTO userAddDTO)
         {
             var user = mapper.Map<AppUser>(userAddDTO);
             user.UserName = userAddDTO.Email;
@@ -115,6 +114,24 @@ namespace YoutubeBlog.Service.Services.Concretes
                 await AssignRoleAsync(user, userAddDTO.RoleId);
 
             return (result, validation);
+        }
+
+        public async Task<(IdentityResult identityResult, ValidationResult validationResult)> RegisterUserAsync(RegisterDTO registerDTO)
+        {
+            var user = mapper.Map<AppUser>(registerDTO);
+            user.UserName = registerDTO.Email;
+
+            var validation = await validator.ValidateAsync(user);
+
+            if (!validation.IsValid)
+                return (IdentityResult.Failed(), validation);
+
+            var result = await userManager.CreateAsync(user, registerDTO.Password);
+
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(user, "User");
+            return (result, validation);
+
         }
 
         public async Task<(IdentityResult identityResult, ValidationResult validationResult)>

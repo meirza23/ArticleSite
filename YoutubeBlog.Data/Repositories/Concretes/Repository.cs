@@ -68,6 +68,8 @@ namespace YoutubeBlog.Data.Repositories.Concretes
 
         public async Task<int> CountAsync(Expression<Func<T, bool>> predicate = null)
         {
+            if (predicate is null)
+                return await Table.CountAsync();
 			return await Table.CountAsync(predicate);
 		}
     }

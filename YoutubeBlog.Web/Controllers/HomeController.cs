@@ -83,10 +83,13 @@ namespace YoutubeBlog.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(CommentAddDTO commentAddDTO)
         {
+            var isEditor = User.IsInRole("Admin") || User.IsInRole("Moderator");
             if (ModelState.IsValid)
             {
                 await commentService.AddCommentAsync(commentAddDTO);
-                TempData["CommentMessage"] = "Yorumunuz alındı, onaylandıktan sonra yayınlanacaktır.";
+                TempData["CommentMessage"] = isEditor
+    ? "Yorumunuz yayınlandı."
+    : "Yorumunuz alındı, onaylandıktan sonra yayınlanacak.";
             }
             else
             {

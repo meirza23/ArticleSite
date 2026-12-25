@@ -16,6 +16,7 @@ namespace YoutubeBlog.Service.AutoMapper.Users
             CreateMap<UserAddDTO, AppUser>().ReverseMap();
             CreateMap<UserUpdateDTO, AppUser>().ReverseMap();
             CreateMap<AppUser, UserProfileDTO>().ReverseMap();
+            CreateMap<RegisterDTO, AppUser>().ReverseMap();
         }
     }
 }

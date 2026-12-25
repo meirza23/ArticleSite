@@ -19,5 +19,6 @@ namespace YoutubeBlog.Service.Services.Abstractions
 
         Task<UserProfileDTO?> GetCurrentUserProfileAsync();
         Task<IdentityResult> UpdateCurrentUserProfileAsync(UserProfileDTO userProfileDTO);
+        Task<(IdentityResult identityResult, ValidationResult validationResult)> RegisterUserAsync(RegisterDTO registerDTO);
     }
 }

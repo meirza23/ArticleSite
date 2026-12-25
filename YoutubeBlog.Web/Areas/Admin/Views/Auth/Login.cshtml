@@ -75,7 +75,10 @@
                             <h4 class="mb-1">YoutubeBlog</h4>
                             <p class="text-muted mb-0 small">Yönetim paneline giriş yap</p>
                         </div>
-
+                        @if (TempData["RegisterMessage"] is string registerMessage)
+                        {
+                            <div class="alert alert-success py-2 small">@registerMessage</div>
+                        }
                         <form asp-area="Admin" asp-controller="Auth" asp-action="Login" method="post">
 
                             @if (!ViewData.ModelState.IsValid)
@@ -114,7 +117,10 @@
                             </button>
 
                         </form>
-
+                        <p class="text-center small mt-4 mb-0">
+                            Hesabın yok mu?
+                            <a asp-area="Admin" asp-controller="Auth" asp-action="Register">Kayıt ol</a>
+                        </p>
                     </div>
                 </div>
 

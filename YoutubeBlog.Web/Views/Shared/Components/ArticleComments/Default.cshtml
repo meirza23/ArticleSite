@@ -1,2 +1,41 @@
-﻿@using YoutubeBlog.Entity.DTOs.Comments
-@model List<CommandAddDTO>
+﻿@model List<CommentDTO>
+
+<section class="comments-box" id="yorumlar">
+
+    <div class="comments-head">
+        <h4>Yorumlar</h4>
+        <span class="comments-count">@Model.Count</span>
+    </div>
+
+    @if (TempData["CommentMessage"] is string message)
+    {
+        <div class="comment-notice">@message</div>
+    }
+
+    <form class="comment-form" asp-area="" asp-controller="Home" asp-action="AddComment" method="post">
+        <input type="hidden" name="ArticleId" value="@ViewBag.ArticleId" />
+        <textarea name="Content" rows="4" maxlength="1000" required
+                  placeholder="Düşüncelerinizi yazın..." aria-label="Yorumunuz"></textarea>
+        <div class="comment-form-foot">
+            <small>En fazla 1000 karakter</small>
+            <button type="submit">Yorumu Gönder</button>
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="comments-empty">Henüz yorum yok, ilk yorumu sen yaz.</p>
+    }
+
+    @foreach (var comment in Model)
+    {
+        <div class="comment-item">
+            <div class="comment-avatar">@comment.CreatedBy.Substring(0, 1)</div>
+            <div class="comment-body">
+                <strong>@comment.CreatedBy</strong>
+                <span>@comment.CreatedDate.ToString("dd.MM.yyyy HH:mm")</span>
+                <p>@comment.Content</p>
+            </div>
+        </div>
+    }
+</section>

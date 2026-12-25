@@ -1,1 +1,71 @@
-﻿
+﻿@model List<CommentDTO>
+
+@{
+    ViewData["Title"] = "Yorum Yönetimi";
+    var pendingCount = Model.Count(x => !x.IsApproved);
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Yorum Yönetimi</h5>
+        <small class="text-muted">@Model.Count yorum, @pendingCount tanesi onay bekliyor</small>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Yazan</th>
+                    <th>Yorum</th>
+                    <th>Makale</th>
+                    <th>Tarih</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">Henüz yorum yok.</td>
+                    </tr>
+                }
+
+                @foreach (var comment in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap fw-semibold">@comment.CreatedBy</td>
+                        <td style="min-width: 260px; overflow-wrap: anywhere;">@comment.Content</td>
+                        <td>
+                            <a asp-area="" asp-controller="Home" asp-action="Detail" asp-route-id="@comment.ArticleId" target="_blank">@comment.ArticleTitle</a>
+                        </td>
+                        <td class="text-nowrap">@comment.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge @(comment.IsApproved ? "bg-label-success" : "bg-label-warning")">
+                                @(comment.IsApproved ? "Yayında" : "Bekliyor")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (!comment.IsApproved)
+                            {
+                                <form asp-area="Admin" asp-controller="Comment" asp-action="Approve" asp-route-commentId="@comment.Id"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success px-2" title="Onayla">
+                                        <i class="bx bx-check"></i>
+                                    </button>
+                                </form>
+                            }
+                            <form asp-area="Admin" asp-controller="Comment" asp-action="Delete" asp-route-commentId="@comment.Id"
+                                  method="post" class="d-inline"
+                                  data-confirm="Yorum kalıcı olarak silinecek.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="Sil">
+                                    <i class="bx bx-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -12,5 +12,7 @@ namespace YoutubeBlog.Entity.DTOs.Dashboards
         public int CategoryCount { get; set; }
         public int DeletedArticleCount { get; set; }
         public int UserCount { get; set; }
+        public int TotalCommentCount { get; set; }
+        public int PendingCommentCount { get; set; }
     }
 }

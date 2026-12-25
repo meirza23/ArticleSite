@@ -43,7 +43,11 @@ namespace YoutubeBlog.Service.Services.Concretes
                 DeletedArticleCount = articles.Count - active.Count,
                 CategoryCount = isEditor ? await GetTotalCategoryCount() : 0,
                 UserCount = User.IsInRole("Admin") ? await GetTotalUserCount() : 0,
+                PendingCommentCount = isEditor ? await unitOfWork.GetRepository<Comment>().CountAsync(x => !x.IsApproved) : 0,
+                TotalCommentCount = isEditor ? await unitOfWork.GetRepository<Comment>().CountAsync() : 0,
             };
+
+
         }
 
         public async Task<List<int>> GetYearlyArticleCounts() 
