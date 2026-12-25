@@ -16,6 +16,7 @@
     var trashOpen = IsAction("Article", "DeletedArticles")
                  || IsAction("Category", "DeletedCategories")
                  || IsAction("Image", "DeletedImages");
+    var isEditor = User.IsInRole(RoleConsts.Admin) || User.IsInRole(RoleConsts.Moderator);
     
 }
 <!DOCTYPE html>
@@ -99,18 +100,27 @@
                             <div>Makale Yönetimi</div>
                         </a>
                     </li>
-                    <li class="menu-item @ActiveExcept("Category", "DeletedCategories")">
-                        <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="menu-link">
-                            <i class="menu-icon tf-icons bx bx-category-alt"></i>
-                            <div>Kategori Yönetimi</div>
-                        </a>
-                    </li>
-                    <li class="menu-item @ActiveExcept("Image", "DeletedImages")">
-                        <a asp-area="Admin" asp-controller="Image" asp-action="Index" class="menu-link">
-                            <i class="menu-icon tf-icons bx bx-shape-circle"></i>
-                            <div>Medya Yönetimi</div>
-                        </a>
-                    </li>
+                    @if (isEditor)
+                        {
+                            <li class="menu-item @ActiveExcept("Category", "DeletedCategories")">
+                                <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-category-alt"></i>
+                                    <div>Kategori Yönetimi</div>
+                                </a>
+                            </li>
+                            <li class="menu-item @ActiveExcept("Image")">
+                                <a asp-area="Admin" asp-controller="Image" asp-action="Index" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-shape-circle"></i>
+                                    <div>Medya Yönetimi</div>
+                                </a>
+                            </li>     
+                        <li class="menu-item @ActiveExcept("Comment")">
+                            <a asp-area="Admin" asp-controller="Comment" asp-action="Index" class="menu-link">
+                                <i class="menu-icon tf-icons bx bx-comment-detail"></i>
+                                <div>Yorum Yönetimi</div>
+                            </a>
+                        </li>
+                        }
 
                     @{
                         @if (User.IsInRole(RoleConsts.Admin))
@@ -125,31 +135,10 @@
                                     <div>Kullanıcılar</div>
                                 </a>
                             </li>
-                            <li class="menu-item @ActiveExcept("Role")">
-                                <a asp-area="Admin" asp-controller="Role" asp-action="Index" class="menu-link">
-                                    <i class="menu-icon tf-icons bx bx-lock-open-alt"></i>
-                                    <div>Role</div>
-                                </a>
-                            </li>
+                            
                         }
                     }
-                    
-                    @{
-                        @if (User.IsInRole(RoleConsts.Admin))
-                        {
-                            <!-- Ayarlar -->
-                            <li class="menu-header small text-uppercase">
-                                <span class="menu-header-text">Ayarlar</span>
-                            </li>
-                            <li class="menu-item">
-                                <a href="javascript:void(0);" class="menu-link">
-                                    <i class="menu-icon tf-icons bx bx-cog"></i>
-                                    <div>Smtp Ayarları</div>
-                                </a>
-                            </li>
-                        }
-                    }
-                    
+                                                        
 
                     <!-- Çöp Kutusu -->
                     <li class="menu-header small text-uppercase">
@@ -166,16 +155,15 @@
                                     <div>Makale</div>
                                 </a>
                             </li>
-                            <li class="menu-item @(IsAction("Category", "DeletedCategories") ? "active" : "")">
-                                <a asp-area="Admin" asp-controller="Category" asp-action="DeletedCategories" class="menu-link">
-                                    <div>Kategori</div>
-                                </a>
-                            </li>
-                            <li class="menu-item @(IsAction("Image", "DeletedImages") ? "active" : "")">
-                                <a asp-area="Admin" asp-controller="Image" asp-action="DeletedImages" class="menu-link">
-                                    <div>Medya</div>
-                                </a>
-                            </li>
+                                @if (isEditor)
+                                {
+                                    <li class="menu-item @(IsAction("Category", "DeletedCategories") ? "active" : "")">
+                                        <a asp-area="Admin" asp-controller="Category" asp-action="DeletedCategories" class="menu-link">
+                                            <div>Kategori</div>
+                                        </a>
+                                    </li>
+                                   
+                                }
                         </ul>
                     </li>
                 </ul>
@@ -235,6 +223,24 @@
         <div class="layout-overlay layout-menu-toggle"></div>
     </div>
     <!-- / Layout wrapper -->
+    <!-- Ortak silme onayı -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <span class="badge bg-label-danger rounded-circle p-3 mb-3">
+                        <i class="bx bx-trash fs-3"></i>
+                    </span>
+                    <h5 class="mb-2">Emin misiniz?</h5>
+                    <p class="text-muted mb-4" id="confirmMessage"></p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                        <button type="button" class="btn btn-danger" id="confirmOk">Evet, sil</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Core JS -->
     <script src="~/sneat/assets/vendor/libs/jquery/jquery.js"></script>
     <script src="~/sneat/assets/vendor/libs/popper/popper.js"></script>
@@ -250,6 +256,8 @@
 
     <!-- Main JS -->
     <script src="~/sneat/assets/js/main.js"></script>
+    <script src="~/js/confirm.js"></script>
+    
 
     @await Component.InvokeAsync("NToastNotify")
 

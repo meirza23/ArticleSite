@@ -2,6 +2,11 @@
 
 @{
     ViewData["Title"] = "Makale Ekle";
+    var isEditor = User.IsInRole(RoleConsts.Admin) || User.IsInRole(RoleConsts.Moderator);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/summernote-lite.min.css">
 }
 
 <h4 class="fw-bold py-3 mb-4">
@@ -33,10 +38,13 @@
                                     asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
                                 <option value="">Kategori seçiniz</option>
                             </select>
-                            <button type="button" class="btn btn-outline-primary"
+                                @if (isEditor)
+                                {
+                                    <button type="button" class="btn btn-outline-primary"
                                     data-bs-toggle="modal" data-bs-target="#categoryAddModal">
-                                <i class="bx bx-plus"></i> Kategori Ekle
-                            </button>
+                                        <i class="bx bx-plus"></i> Kategori Ekle
+                                    </button>
+                                }
                         </div>
 
                         <span asp-validation-for="CategoryId" class="text-danger small"></span>
@@ -95,4 +103,8 @@
 
 @section Scripts {
     <script src="~/js/articleAdd.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/summernote-lite.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/lang/summernote-tr-TR.min.js"></script>
+    <script src="~/js/article-editor.js"></script>
 }

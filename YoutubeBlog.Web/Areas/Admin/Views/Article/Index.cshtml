@@ -63,7 +63,7 @@
                                     </a>
                             <form asp-area="Admin" asp-controller="Article" asp-action="Delete" asp-route-articleId="@article.Id"
                                   method="post" class="d-inline"
-                                  onsubmit="return confirm('Bu makaleyi silmek istediğinize emin misiniz?');">
+                                  data-confirm="Makale çöp kutusuna taşınacak.">
                                 <button type="submit" class="btn btn-sm btn-danger">
                                     <i class="bx bx-trash"></i> Sil
                                 </button>

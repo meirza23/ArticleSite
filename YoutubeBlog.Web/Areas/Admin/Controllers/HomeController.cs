@@ -22,12 +22,8 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         public async Task<IActionResult> Index()
-        {
-            var articles = await articleService.GetAllArticlesWithCategoryNotDeletedAsync();
-            var result = await dashboardService.GetYearlyArticleCounts();
+    => View(await dashboardService.GetSummaryAsync());
 
-            return View(articles);
-        }
         [HttpGet]
         public async Task<IActionResult> YearlyArticleCounts()
         {

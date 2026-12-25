@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using AutoMapper;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Http;
 using YoutubeBlog.Data.UnitOfWorks;
 using YoutubeBlog.Entity.DTOs.Articles;
@@ -28,6 +29,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             this.imageHelper = imageHelper;
 
         }
+
+        private static string CleanHtml(string content) => new HtmlSanitizer().Sanitize(content ?? "");
         private bool IsEditor => User.IsInRole("Admin") || User.IsInRole("Moderator");
 
         private void EnsureCanEdit(Article article)
@@ -76,8 +79,8 @@ namespace YoutubeBlog.Service.Services.Concretes
                 await unitOfWork.GetRepository<Image>().AddAsync(image);
                 imageId = image.Id;
             }
-            var article = new Article(articleAddDTO.Title, articleAddDTO.Content, userId, userEmail, articleAddDTO.CategoryId, imageId);
-
+            var article = new Article(articleAddDTO.Title, CleanHtml(articleAddDTO.Content) , userId, userEmail, articleAddDTO.CategoryId, imageId);
+            
 
             await unitOfWork.GetRepository<Article>().AddAsync(article);
             await unitOfWork.SaveAsync();
@@ -114,23 +117,17 @@ namespace YoutubeBlog.Service.Services.Concretes
 
             if (articleUpdateDTO.Photo != null)
             {
-                var oldImage = article.Image;
-
+            
                 var imageUpload = await imageHelper.Upload(articleUpdateDTO.Title, articleUpdateDTO.Photo, ImageType.Post);
                 Image image = new(imageUpload.FullName, articleUpdateDTO.Photo.ContentType, userEmail);
                 await unitOfWork.GetRepository<Image>().AddAsync(image);
                 article.ImageId = image.Id;
 
-                if (oldImage != null)
-                {
-                    imageHelper.Delete(oldImage.FileName);
-                    
-                }
             }
 
 
             article.Title = articleUpdateDTO.Title;
-            article.Content = articleUpdateDTO.Content;
+            article.Content = CleanHtml(articleUpdateDTO.Content);
             article.CategoryId = articleUpdateDTO.CategoryId;
             article.ModifiedDate = DateTime.Now;
             article.ModifiedBy = userEmail;

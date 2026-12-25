@@ -21,10 +21,13 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             this.toast = toast;
         }
 
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> Index(string? role)
         {
-            var users = await userService.GetAllUsersWithRoleAsync();
-            return View(users);
+            ViewBag.Roles = await userService.GetAllRolesAsync();
+            ViewBag.SelectedRole = role;
+
+            return View(await userService.GetAllUsersWithRoleAsync(role));
         }
 
         [HttpGet]

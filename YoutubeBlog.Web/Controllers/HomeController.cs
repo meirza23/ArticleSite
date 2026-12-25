@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using YoutubeBlog.Data.UnitOfWorks;
+using YoutubeBlog.Entity.DTOs.Comments;
 using YoutubeBlog.Entity.Entities;
 using YoutubeBlog.Service.Services.Abstractions;
 using YoutubeBlog.Web.Models;
@@ -10,13 +12,15 @@ namespace YoutubeBlog.Web.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger _logger;
+        private readonly ICommentService commentService;
         private readonly IArticleService articleService;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IUnitOfWork unitOfWork;
 
-        public HomeController(ILogger<HomeController> logger, IArticleService articleService,IHttpContextAccessor httpContextAccessor, IUnitOfWork unitOfWork)
+        public HomeController(ILogger<HomeController> logger, ICommentService commentService,IArticleService articleService,IHttpContextAccessor httpContextAccessor, IUnitOfWork unitOfWork)
         {
             _logger = logger;
+            this.commentService = commentService;
             this.articleService = articleService;
             this.httpContextAccessor = httpContextAccessor;
             this.unitOfWork = unitOfWork;
@@ -73,6 +77,24 @@ namespace YoutubeBlog.Web.Controllers
             }
 
             return View(result);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(CommentAddDTO commentAddDTO)
+        {
+            if (ModelState.IsValid)
+            {
+                await commentService.AddCommentAsync(commentAddDTO);
+                TempData["CommentMessage"] = "Yorumunuz alındı, onaylandıktan sonra yayınlanacaktır.";
+            }
+            else
+            {
+                TempData["CommentMessage"] = "Yorum boş olamaz ve 1000 karakteri geçemez.";
+            }
+
+
+            return RedirectToAction(nameof(Detail),new {id = commentAddDTO.ArticleId});
         }
     }
 }

@@ -15,5 +15,6 @@ namespace YoutubeBlog.Entity.DTOs.Users
         public string PhoneNumber { get; set; }
         public Guid RoleId { get; set; }
         public List<AppRole> Roles { get; set; }
+        public string? NewPassword { get; set; }
     }
 }

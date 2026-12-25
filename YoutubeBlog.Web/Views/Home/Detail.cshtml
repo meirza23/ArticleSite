@@ -19,7 +19,7 @@
                                 <li><i class="fa fa-calendar mr-1"></i> @Model.CreatedDate.ToString("dd/MM/yyyy")</li>
                                 <li><i class="fa fa-eye mr-1"></i> @Model.ViewCount</li>
                             </ul>
-                            <p style="white-space: pre-line;">@Model.Content</p>
+                            <div class="article-content" style="white-space: pre-line;">@Html.Raw(Model.Content)</div>
                             <div class="post-options">
                                 <div class="row">
                                     <div class="col-6">

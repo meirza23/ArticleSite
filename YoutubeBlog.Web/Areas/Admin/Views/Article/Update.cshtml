@@ -3,8 +3,12 @@
 *@
 @model ArticleUpdateDTO
 
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/summernote-lite.min.css">
+}
+
 <h4 class="fw-bold py-3 mb-4">
-    <span class="text-muted fw-light">Makale Yönetimi /</span> Makale Ekle
+    <span class="text-muted fw-light">Makale Yönetimi /</span> Makale Güncelle
 </h4>
 
 <form asp-area="Admin" asp-controller="Article" asp-action="Update" method="post" enctype="multipart/form-data">
@@ -103,4 +107,7 @@
             })(document.images[i]);
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/summernote-lite.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@@0.9.1/dist/lang/summernote-tr-TR.min.js"></script>
+    <script src="~/js/article-editor.js"></script>
 }

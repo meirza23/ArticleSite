@@ -1,8 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.ComponentModel.Design;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using YoutubeBlog.Data.UnitOfWorks;
+using YoutubeBlog.Entity.DTOs.Dashboards;
 using YoutubeBlog.Entity.Entities;
+using YoutubeBlog.Service.Extensions;
 using YoutubeBlog.Service.Services.Abstractions;
 
 namespace YoutubeBlog.Service.Services.Concretes
@@ -10,15 +14,44 @@ namespace YoutubeBlog.Service.Services.Concretes
     public class DashboardService : IDashboardService
     {
         private readonly IUnitOfWork unitOfWork;
+        private readonly UserManager<AppUser> userManager;
+        private readonly IHttpContextAccessor httpContextAccessor;
+        private ClaimsPrincipal User => httpContextAccessor.HttpContext.User;
+        private bool IsEditor => User.IsInRole("Admin") || User.IsInRole("Moderator");
 
-        public DashboardService(IUnitOfWork unitOfWork)
+        public DashboardService(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, IHttpContextAccessor httpContextAccessor)
                 {
             this.unitOfWork = unitOfWork;
+            this.userManager = userManager;
+            this.httpContextAccessor = httpContextAccessor;
+        }
+
+        public async Task<DashboardDTO> GetSummaryAsync()
+        {
+            var userId = User.GetLoggedInUserId();
+            var isEditor = IsEditor;
+
+            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(x => isEditor || x.UserId == userId);
+
+            var active = articles.Where(x => !x.IsDeleted).ToList();
+
+            return new DashboardDTO
+            {
+                ArticleCount = active.Count,
+                TotalViewCount = active.Sum(x => x.ViewCount),
+                MostReadTitle = active.OrderByDescending(x => x.ViewCount).FirstOrDefault()?.Title,
+                DeletedArticleCount = articles.Count - active.Count,
+                CategoryCount = isEditor ? await GetTotalCategoryCount() : 0,
+                UserCount = User.IsInRole("Admin") ? await GetTotalUserCount() : 0,
+            };
         }
 
         public async Task<List<int>> GetYearlyArticleCounts() 
         {
-            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(x => !x.IsDeleted);
+            var userId = User.GetLoggedInUserId();
+            var isEditor = IsEditor;
+            var articles = await unitOfWork.GetRepository<Article>()
+                .GetAllAsync(x => !x.IsDeleted && (isEditor || x.UserId == userId));
 
             var startDate = DateTime.Now.Date;
             startDate = new DateTime(startDate.Year, 1, 1);
@@ -41,5 +74,10 @@ namespace YoutubeBlog.Service.Services.Concretes
 
         public async Task<int> GetTotalCategoryCount()
     => await unitOfWork.GetRepository<Category>().CountAsync(x => !x.IsDeleted);
+
+        public async Task<int> GetTotalUserCount()
+        {
+            return await userManager.Users.CountAsync();
+        }
     }
 }

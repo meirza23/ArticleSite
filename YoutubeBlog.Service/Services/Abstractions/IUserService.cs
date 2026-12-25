@@ -7,7 +7,7 @@ namespace YoutubeBlog.Service.Services.Abstractions
 {
     public interface IUserService
     {
-        Task<List<UserDTO>> GetAllUsersWithRoleAsync();
+        Task<List<UserDTO>> GetAllUsersWithRoleAsync(string? role = null);
         Task<List<AppRole>> GetAllRolesAsync();
         Task<AppUser?> GetAppUserByIdAsync(Guid userId);
         Task<string> GetUserRoleAsync(AppUser user);

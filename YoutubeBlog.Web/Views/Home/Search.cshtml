@@ -26,9 +26,7 @@
                                             <li><i class="fa fa-calendar mr-1"></i> @item.CreatedDate.ToString("dd/MM/yyyy")</li>
                                             <li><i class="fa fa-eye mr-1"></i> @item.ViewCount</li>
                                         </ul>
-                                        <p>
-                                            @(item.Content.Length > 250 ? item.Content.Substring(0, 250) + "..." : item.Content)
-                                        </p>
+                                        <p>@item.Content.ToPlainText(250)</p>
                                         <div class="post-options">
                                             <div class="row">
                                                 <div class="col-6">

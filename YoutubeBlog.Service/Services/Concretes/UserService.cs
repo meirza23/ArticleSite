@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System.Data;
+using AutoMapper;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
@@ -44,9 +45,11 @@ namespace YoutubeBlog.Service.Services.Concretes
         }
 
 
-        public async Task<List<UserDTO>> GetAllUsersWithRoleAsync()
+        public async Task<List<UserDTO>> GetAllUsersWithRoleAsync(string? role = null)
         {
-            var users = await userManager.Users.ToListAsync();
+            var users = string.IsNullOrEmpty(role)
+        ? await userManager.Users.ToListAsync()
+        : (await userManager.GetUsersInRoleAsync(role)).ToList();
             var map = mapper.Map<List<UserDTO>>(users);
 
             for (int i = 0; i < users.Count; i++)
@@ -87,6 +90,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             }
 
             map.Roles = await GetAllRolesAsync();
+
+            
 
             return map;
         }
@@ -140,6 +145,15 @@ namespace YoutubeBlog.Service.Services.Concretes
                     await userManager.RemoveFromRoleAsync(user, oldRole);
 
                 await AssignRoleAsync(user, userUpdateDTO.RoleId);
+            }
+
+            if (!string.IsNullOrEmpty(userUpdateDTO.NewPassword))
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(user);
+                var passResult = await userManager.ResetPasswordAsync(user, token, userUpdateDTO.NewPassword);
+
+                if (!passResult.Succeeded)
+                    return (passResult, new ValidationResult());
             }
 
             return (result, validation);
@@ -248,5 +262,7 @@ namespace YoutubeBlog.Service.Services.Concretes
 
         private static IdentityResult Fail(string message)
             => IdentityResult.Failed(new IdentityError { Description = message });
+
+       
     }
 }

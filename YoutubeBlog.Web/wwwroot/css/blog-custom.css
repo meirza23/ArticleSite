@@ -79,3 +79,75 @@ section.blog-posts {
         font-size: 24px;
     }
 }
+
+/* Editörden gelen makale içeriği (detay sayfası) */
+.blog-posts .post-detail .down-content .article-content {
+    margin: 20px 0;
+    padding: 24px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    color: #444;
+    font-size: 16px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+    /* Şablon her <p>'ye çizgi ve boşluk veriyor, içerikte kaldır */
+    .blog-posts .post-detail .down-content .article-content p {
+        margin: 0 0 14px;
+        padding: 0;
+        border: 0;
+        font-size: inherit;
+        line-height: inherit;
+        color: inherit;
+    }
+
+    .blog-posts .post-detail .down-content .article-content h1 {
+        font-size: 28px;
+        margin: 24px 0 12px;
+    }
+
+    .blog-posts .post-detail .down-content .article-content h2 {
+        font-size: 24px;
+        margin: 22px 0 10px;
+    }
+
+    .blog-posts .post-detail .down-content .article-content h3 {
+        font-size: 20px;
+        margin: 20px 0 10px;
+    }
+
+    .blog-posts .post-detail .down-content .article-content h4 {
+        font-size: 18px;
+        margin: 18px 0 8px;
+    }
+
+    .blog-posts .post-detail .down-content .article-content ul,
+    .blog-posts .post-detail .down-content .article-content ol {
+        margin: 0 0 16px;
+        padding-left: 26px;
+    }
+
+    .blog-posts .post-detail .down-content .article-content ul {
+        list-style: disc;
+    }
+
+    .blog-posts .post-detail .down-content .article-content ol {
+        list-style: decimal;
+    }
+
+    .blog-posts .post-detail .down-content .article-content li {
+        display: list-item;
+    }
+
+    .blog-posts .post-detail .down-content .article-content a {
+        color: #f48840;
+        text-decoration: underline;
+    }
+
+    .blog-posts .post-detail .down-content .article-content blockquote {
+        margin: 16px 0;
+        padding: 8px 16px;
+        border-left: 3px solid #f48840;
+        color: #666;
+    }

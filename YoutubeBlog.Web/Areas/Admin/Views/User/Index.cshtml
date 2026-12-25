@@ -1,10 +1,64 @@
 ﻿@model List<UserDTO>
 
+@{
+    var selectedRole = ViewBag.SelectedRole as string;
+}
+
+<style>
+    #user-table thead th {
+        vertical-align: middle;
+    }
+
+    .role-filter {
+        width: auto;
+        min-width: 90px;
+        height: auto;
+        min-height: 0;
+        margin-left: -8px;
+        padding: 2px 24px 2px 8px;
+        border: 0;
+        border-radius: 6px;
+        background-color: transparent;
+        background-position: right 6px center;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .role-filter:hover {
+        color: #696cff;
+    }
+
+    .role-filter.active {
+        min-width: 130px;
+        color: #696cff;
+    }
+
+    .role-filter:focus {
+        padding: 2px 24px 2px 8px;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .role-filter:focus-visible {
+        box-shadow: 0 0 0 2px rgba(105, 108, 255, .5);
+    }
+
+    .role-filter option {
+        color: #566a7f;
+        text-transform: none;
+    }
+</style>
+
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h5 class="mb-0">Kullanıcı Yönetimi</h5>
-            <small class="text-muted">Tüm kullanıcılar</small>
+            <small class="text-muted">@(string.IsNullOrEmpty(selectedRole) ? "Tüm kullanıcılar" : selectedRole + " rolündeki kullanıcılar")</small>
         </div>
         <a class="btn btn-primary" asp-area="Admin" asp-controller="User" asp-action="Add">
             <i class="bx bx-plus me-1"></i> Kullanıcı Ekle
@@ -18,9 +72,19 @@
                     <th>Ad Soyad</th>
                     <th>E-posta</th>
                     <th>Telefon</th>
-                    <th>Rol</th>
+                    <th>
+                        <form asp-area="Admin" asp-controller="User" asp-action="Index" method="get" class="m-0">
+                            <select name="role" class="form-select role-filter @(string.IsNullOrEmpty(selectedRole) ? "" : "active")"
+                                    aria-label="Role göre filtrele" onchange="this.form.submit()">
+                                <option value="">@(string.IsNullOrEmpty(selectedRole) ? "Rol" : "Tümü")</option>
+                                @foreach (var r in (List<AppRole>)ViewBag.Roles)
+                                {
+                                    <option value="@r.Name" selected="@(selectedRole == r.Name)">@r.Name</option>
+                                }
+                            </select>
+                        </form>
+                    </th>
                     <th>E-posta Onayı</th>
-                    <th>Hatalı Giriş</th>
                     <th class="text-end">İşlemler</th>
                 </tr>
             </thead>
@@ -28,7 +92,7 @@
                 @if (Model.Count == 0)
                 {
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-6">Henüz kullanıcı yok.</td>
+                        <td colspan="6" class="text-center text-muted py-5">Kullanıcı bulunamadı.</td>
                     </tr>
                 }
 
@@ -49,16 +113,6 @@
                                 <span class="badge bg-label-warning">Onaysız</span>
                             }
                         </td>
-                        <td>
-                            @if (user.AccessFailedCount == 0)
-                            {
-                                <span class="text-muted">-</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-label-danger">@user.AccessFailedCount</span>
-                            }
-                        </td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-primary px-2" title="Düzenle"
                                asp-area="Admin" asp-controller="User" asp-action="Update" asp-route-userId="@user.Id">
@@ -66,9 +120,9 @@
                             </a>
                             <form asp-area="Admin" asp-controller="User" asp-action="Delete" asp-route-userId="@user.Id"
                                   method="post" class="d-inline"
-                                  onsubmit="return confirm('Bu makaleyi silmek istediğinize emin misiniz?');">
-                                <button type="submit" class="btn btn-sm btn-danger">
-                                    <i class="bx bx-trash"></i> Sil
+                                  data-confirm="Bu kullanıcı kalıcı olarak silinecek.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="Sil">
+                                    <i class="bx bx-trash"></i>
                                 </button>
                             </form>
                         </td>
@@ -78,7 +132,3 @@
         </table>
     </div>
 </div>
-
-@section Scripts {
-    <script src="~/js/userIndex.js"></script>
-}

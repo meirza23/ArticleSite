@@ -475,6 +475,57 @@ namespace YoutubeBlog.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("YoutubeBlog.Entity.Entities.Comment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ArticleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("VisitorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("VisitorId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.Image", b =>
                 {
                     b.Property<Guid>("Id")
@@ -639,13 +690,32 @@ namespace YoutubeBlog.Data.Migrations
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.ArticleVisitor", b =>
                 {
                     b.HasOne("YoutubeBlog.Entity.Entities.Article", "Article")
-                        .WithMany("Visitors")
+                        .WithMany("ArticleVisitors")
                         .HasForeignKey("ArticleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("YoutubeBlog.Entity.Entities.Visitor", "Visitor")
-                        .WithMany("Visitors")
+                        .WithMany("ArticleVisitors")
+                        .HasForeignKey("VisitorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+
+                    b.Navigation("Visitor");
+                });
+
+            modelBuilder.Entity("YoutubeBlog.Entity.Entities.Comment", b =>
+                {
+                    b.HasOne("YoutubeBlog.Entity.Entities.Article", "Article")
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("YoutubeBlog.Entity.Entities.Visitor", "Visitor")
+                        .WithMany()
                         .HasForeignKey("VisitorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -662,7 +732,7 @@ namespace YoutubeBlog.Data.Migrations
 
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.Article", b =>
                 {
-                    b.Navigation("Visitors");
+                    b.Navigation("ArticleVisitors");
                 });
 
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.Category", b =>
@@ -679,7 +749,7 @@ namespace YoutubeBlog.Data.Migrations
 
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.Visitor", b =>
                 {
-                    b.Navigation("Visitors");
+                    b.Navigation("ArticleVisitors");
                 });
 #pragma warning restore 612, 618
         }
