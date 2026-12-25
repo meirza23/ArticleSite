@@ -20,6 +20,7 @@
 		<PackageReference Include="FluentValidation" Version="12.2.0" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
 		<PackageReference Include="HtmlSanitizer" Version="11.0.103" />
+		<PackageReference Include="MailKit" Version="5.2.0" />
 	</ItemGroup>
 
 </Project>

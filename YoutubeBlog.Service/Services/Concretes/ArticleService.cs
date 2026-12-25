@@ -47,8 +47,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             pageSize = pageSize > 20 ? 20 : pageSize;
             
             var articles = categoryId == null 
-                ? await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted, a=> a.Category, i => i.Image, u=>u.User)
-                : await unitOfWork.GetRepository<Article>().GetAllAsync(a => a.CategoryId == categoryId && !a.IsDeleted, x=> x.Category, i => i.Image, u => u.User);
+                ? await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && a.IsApproved, a=> a.Category, i => i.Image, u=>u.User)
+                : await unitOfWork.GetRepository<Article>().GetAllAsync(a => a.CategoryId == categoryId && !a.IsDeleted && a.IsApproved, x=> x.Category, i => i.Image, u => u.User);
 
             var sortedArticles = isAscending
                 ? articles.OrderBy(x => x.CreatedDate).Skip((currentPage - 1) * pageSize).Take(pageSize).ToList()
@@ -80,10 +80,13 @@ namespace YoutubeBlog.Service.Services.Concretes
                 imageId = image.Id;
             }
             var article = new Article(articleAddDTO.Title, CleanHtml(articleAddDTO.Content) , userId, userEmail, articleAddDTO.CategoryId, imageId);
-            
+
+            article.IsApproved = User.IsInRole("Admin") || User.IsInRole("Moderator");
 
             await unitOfWork.GetRepository<Article>().AddAsync(article);
             await unitOfWork.SaveAsync();
+
+
         }
 
         public async Task<List<ArticleDTO>> GetAllArticlesWithCategoryNotDeletedAsync()
@@ -131,6 +134,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             article.CategoryId = articleUpdateDTO.CategoryId;
             article.ModifiedDate = DateTime.Now;
             article.ModifiedBy = userEmail;
+            if (!IsEditor)
+                article.IsApproved = false;
 
             await unitOfWork.GetRepository<Article>().UpdateAsync(article);
             await unitOfWork.SaveAsync();
@@ -180,19 +185,11 @@ namespace YoutubeBlog.Service.Services.Concretes
             return map;
         }
 
-        public async Task<List<ArticleDTO>> GetAllArticlesForVisitorAsync()
-        {
-            var articles = await unitOfWork.GetRepository<Article>()
-                .GetAllAsync(x => !x.IsDeleted, x => x.Category, i => i.Image);
-
-            return mapper.Map<List<ArticleDTO>>(articles);
-        }
-
         public async Task<ArticleListDTO> SearchAsync(string keyword, int currentPage = 1, int pageSize = 3, bool isAscending = false)
         {
             pageSize = pageSize > 20 ? 20 : pageSize;
 
-            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && (a.Title.Contains(keyword) || a.Content.Contains(keyword) || a.Category.Name.Contains(keyword)),a => a.Category, i => i.Image, u => u.User);
+            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && a.IsApproved && (a.Title.Contains(keyword) || a.Content.Contains(keyword) || a.Category.Name.Contains(keyword)),a => a.Category, i => i.Image, u => u.User);
                  
             var sortedArticles = isAscending
                 ? articles.OrderBy(x => x.CreatedDate).Skip((currentPage - 1) * pageSize).Take(pageSize).ToList()
@@ -211,14 +208,14 @@ namespace YoutubeBlog.Service.Services.Concretes
         public async Task<ArticleDTO> GetArticleDetailForVisitorAsync(Guid articleId)
         {
             var article = await unitOfWork.GetRepository<Article>()
-                .GetAsync(x => !x.IsDeleted && x.Id == articleId, x => x.Category, i => i.Image, u => u.User);
+                .GetAsync(x => !x.IsDeleted && x.Id == articleId && x.IsApproved, x => x.Category, i => i.Image, u => u.User);
            
             return mapper.Map<ArticleDTO>(article);
         }
 
         public async Task<List<ArticleDTO>> GetMostReadArticlesAsync(int count = 3)
         {
-            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(x => !x.IsDeleted);
+            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(x => !x.IsDeleted && x.IsApproved);
 
             var mostRead = articles
                 .OrderByDescending(x => x.ViewCount)
@@ -239,6 +236,21 @@ namespace YoutubeBlog.Service.Services.Concretes
             await unitOfWork.SaveAsync();
 
             return (true, $"{article.Title} adlı makale kalıcı olarak silindi.");
+        }
+
+        public async Task<(bool success,string message)> ApproveArticleAsync(Guid articleId)
+        {
+            var article = await unitOfWork.GetRepository<Article>().GetByGuidAsync(articleId);
+
+            if (article == null)
+                return (false, "Makale bulunamadı.");
+
+            article.IsApproved = true;
+
+            await unitOfWork.GetRepository<Article>().UpdateAsync(article);
+            await unitOfWork.SaveAsync();
+
+            return (true, $"{article.Title} başlıklı makale onaylandı ve yayınlandı.");
         }
     }
 }

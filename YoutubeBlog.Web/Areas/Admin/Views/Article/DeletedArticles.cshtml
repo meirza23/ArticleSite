@@ -45,17 +45,22 @@
                         <td>@(string.IsNullOrWhiteSpace(article.DeletedBy) ? "-" : article.DeletedBy)</td>
                         <td>@(article.DeletedDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-success"
-                               asp-area="Admin" asp-controller="Article" asp-action="UndoDelete" asp-route-articleId="@article.Id">
-                                <i class="bx bx-undo me-1"></i> Geri Al
-                            </a>
-                            <form asp-area="Admin" asp-controller="Article" asp-action="HardDelete" asp-route-articleId="@article.Id"
-                                  method="post" class="d-inline"
-                                  data-confirm="Makale kalıcı olarak silinecek, geri alınamaz.">
-                                <button type="submit" class="btn btn-sm btn-danger">
-                                    <i class="bx bx-trash"></i> Sil
+                            <form asp-area="Admin" asp-controller="Article" asp-action="UndoDelete" asp-route-articleId="@article.Id"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bx bx-undo me-1"></i> Geri Al
                                 </button>
                             </form>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <form asp-area="Admin" asp-controller="Article" asp-action="HardDelete" asp-route-articleId="@article.Id"
+                                      method="post" class="d-inline"
+                                      data-confirm="Makale kalıcı olarak silinecek, geri alınamaz.">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bx bx-trash"></i> Sil
+                                    </button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

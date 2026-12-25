@@ -1,9 +1,11 @@
 ﻿using System.Data;
+using System.Net;
 using AutoMapper;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using YoutubeBlog.Data.UnitOfWorks;
 using YoutubeBlog.Entity.DTOs.Users;
@@ -24,6 +26,8 @@ namespace YoutubeBlog.Service.Services.Concretes
         private readonly IImageHelper imageHelper;
         private readonly IValidator<AppUser> validator;
         private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly IMailService mailService;
+        private readonly LinkGenerator linkGenerator;
 
         public UserService(IUnitOfWork unitOfWork,
                            IMapper mapper,
@@ -32,7 +36,9 @@ namespace YoutubeBlog.Service.Services.Concretes
                            SignInManager<AppUser> signInManager,
                            IImageHelper imageHelper,
                            IValidator<AppUser> validator,
-                           IHttpContextAccessor httpContextAccessor)
+                           IHttpContextAccessor httpContextAccessor,
+                           IMailService mailService,
+                           LinkGenerator linkGenerator)
         {
             this.unitOfWork = unitOfWork;
             this.mapper = mapper;
@@ -42,6 +48,8 @@ namespace YoutubeBlog.Service.Services.Concretes
             this.imageHelper = imageHelper;
             this.validator = validator;
             this.httpContextAccessor = httpContextAccessor;
+            this.mailService = mailService;
+            this.linkGenerator = linkGenerator;
         }
 
 
@@ -101,6 +109,7 @@ namespace YoutubeBlog.Service.Services.Concretes
         {
             var user = mapper.Map<AppUser>(userAddDTO);
             user.UserName = userAddDTO.Email;
+            user.EmailConfirmed = true;
 
             var validation = await validator.ValidateAsync(user);
 
@@ -126,12 +135,75 @@ namespace YoutubeBlog.Service.Services.Concretes
             if (!validation.IsValid)
                 return (IdentityResult.Failed(), validation);
 
+            
+
             var result = await userManager.CreateAsync(user, registerDTO.Password);
 
             if (result.Succeeded)
+            {
                 await userManager.AddToRoleAsync(user, "User");
+                await SendConfirmationMailAsync(user);
+            }
+                
+            
             return (result, validation);
 
+        }
+
+        private async Task SendConfirmationMailAsync(AppUser user)
+        {
+            var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            var link = linkGenerator.GetUriByAction(
+                httpContextAccessor.HttpContext,
+                action: "ConfirmEmail",
+                controller: "Auth",
+                values: new { area = "Admin", userId = user.Id, token = token });
+
+            var body = $"<p>Merhaba {WebUtility.HtmlEncode(user.FirstName)},</p><p>Hesabını doğrulamak için <a href=\"{link}\">buraya tıkla</a>.</p>";
+
+            await mailService.SendAsync(user.Email, "E-posta Doğrulama", body);
+        }
+
+        public async Task SendPasswordResetMailAsync(string email)
+        {
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+                return;
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+            var link = linkGenerator.GetUriByAction(
+                httpContextAccessor.HttpContext,
+                action: "ResetPassword",
+                controller: "Auth",
+                values: new { area = "Admin", userId = user.Id, token = token});
+            var body = $"<p>Merhaba {WebUtility.HtmlEncode(user.FirstName)},</p>" +
+           $"<p>Şifreni sıfırlamak için <a href=\"{link}\">buraya tıkla</a>.</p>" +
+           "<p>Bu isteği sen yapmadıysan bu maili dikkate alma, şifren değişmez.</p>";
+
+            await mailService.SendAsync(email, "Şifre Sıfırlama", body);
+        }
+
+        public async Task<bool> ConfirmEmailAsync(Guid userId, string token)
+        {
+            var user = await userManager.FindByIdAsync(userId.ToString());
+
+            if (user == null)
+                return false;
+
+            var result = await userManager.ConfirmEmailAsync(user, token);
+
+            return result.Succeeded;
+        }
+
+        public async Task<IdentityResult> ResetPasswordAsync(ResetPasswordDTO resetPassword)
+        {
+            var user = await userManager.FindByIdAsync(resetPassword.UserId.ToString());
+
+            if (user == null)
+                return IdentityResult.Failed(new IdentityError { Description = "Link geçersiz." });
+
+            return await userManager.ResetPasswordAsync(user, resetPassword.Token, resetPassword.Password);
         }
 
         public async Task<(IdentityResult identityResult, ValidationResult validationResult)>

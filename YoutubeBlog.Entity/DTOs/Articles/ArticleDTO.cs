@@ -20,5 +20,6 @@ namespace YoutubeBlog.Entity.DTOs.Articles
         public string DeletedBy { get; set; }
         public AppUser User { get; set; }
         public int ViewCount { get; set; }
+        public bool IsApproved { get; set; }
     }
 }

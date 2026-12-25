@@ -54,16 +54,22 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(new ArticleAddDTO { Categories = categories });
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task<IActionResult> Add(ArticleAddDTO articleAddDTO)
         {
             var map = mapper.Map<Article>(articleAddDTO);
             var result = await validator.ValidateAsync(map);
 
+            var isEditor = User.IsInRole(RoleConsts.Admin) || User.IsInRole(RoleConsts.Moderator);
+
             if (result.IsValid)
             {
                 await articleService.CreateArticleAsync(articleAddDTO);
-                Success($"{articleAddDTO.Title} başlıklı makale başarıyla eklendi.");
+                
+                Success(isEditor
+                    ? $"{articleAddDTO.Title} başlıklı makale yayınlandı."
+                    : $"{articleAddDTO.Title} başlıklı makale onaya gönderildi.");
                 return RedirectToAction(nameof(Index));
             }
 
@@ -85,6 +91,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(articleUpdateDTO);
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(ArticleUpdateDTO articleUpdateDTO)
         {
             var map = mapper.Map<Article>(articleUpdateDTO);
@@ -93,7 +100,12 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             if (result.IsValid)
             {
                 var oldTitle = await articleService.UpdateArticleAsync(articleUpdateDTO);
-                var message = oldTitle == articleUpdateDTO.Title ? $"{oldTitle} başlıklı makale başarıyla güncellendi." : $"{oldTitle} başlıklı makale \"{articleUpdateDTO.Title}\" olarak güncellendi.";
+                var message = oldTitle == articleUpdateDTO.Title
+                    ? $"{oldTitle} başlıklı makale başarıyla güncellendi."
+                    : $"{oldTitle} başlıklı makale \"{articleUpdateDTO.Title}\" olarak güncellendi.";
+
+                if (!User.IsInRole(RoleConsts.Admin) && !User.IsInRole(RoleConsts.Moderator))
+                    message += " Tekrar onaya gönderildi.";
 
                 Success(message);
                 return RedirectToAction(nameof(Index));
@@ -123,6 +135,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = RoleConsts.Admin)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> HardDelete(Guid articleId)
@@ -138,6 +151,20 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return RedirectToAction("DeletedArticles");
         }
 
+        [Authorize(Roles = RoleConsts.AdminOrModerator)]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Approve(Guid articleId)
+        {
+            var (success, message) = await articleService.ApproveArticleAsync(articleId);
+
+            if (success)
+                Success(message);
+            else
+                toast.AddErrorToastMessage(message, new ToastrOptions { Title = "Onaylanamadı" });
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
 

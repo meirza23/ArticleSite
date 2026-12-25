@@ -30,35 +30,28 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
         [AllowAnonymous]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(UsersLoginDTO userLoginDTO)
         {
-            if (ModelState.IsValid)
-            {
-                var user = await userManager.FindByEmailAsync(userLoginDTO?.Email);
-                if (user != null)
-                {
-                    var result = await signInManager.PasswordSignInAsync(user, userLoginDTO.Password, userLoginDTO.RememberMe, lockoutOnFailure: false);
-                    if (result.Succeeded)
-                    {
-                        return RedirectToAction("Index", "Home", new { Area = "Admin" });
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "Invalid login attempt.");
-                        return View();
-                    }
-                }
-                else
-                {
-                    ModelState.AddModelError("", "User not found.");
-                    return View();
-                }
+            if (!ModelState.IsValid)
+                return View(userLoginDTO);
 
-            }
-            else
+            var user = await userManager.FindByEmailAsync(userLoginDTO.Email);
+
+            if (user == null)
             {
+                ModelState.AddModelError("", "E-posta veya şifre hatalı.");
                 return View(userLoginDTO);
             }
+
+            var result = await signInManager.PasswordSignInAsync(user, userLoginDTO.Password, userLoginDTO.RememberMe, lockoutOnFailure: false);
+
+            if (result.Succeeded)
+                return RedirectToAction("Index", "Home", new { Area = "Admin" });
+
+            ModelState.AddModelError("", result.IsNotAllowed ? "Giriş yapmadan önce e-postanı doğrulamalısın." : "E-posta veya şifre hatalı.");
+
+            return View(userLoginDTO);
         }
         [AllowAnonymous]
         [HttpGet]
@@ -76,7 +69,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
 
             if (identityResult.Succeeded)                         
             {
-                TempData["RegisterMessage"] = "Kaydınız oluşturuldu, giriş yapabilirsiniz.";
+                TempData["RegisterMessage"] = "Kaydınız oluşturuldu. Giriş yapabilmek için e-postanıza gönderdiğimiz linke tıklayın.";
                 return RedirectToAction("Login");                   
             }
 
@@ -99,5 +92,62 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         {
             return View();
         }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> ConfirmEmail(Guid userId, string token)
+        {
+            var success = await userService.ConfirmEmailAsync(userId,token);  
+
+            TempData["RegisterMessage"] = success ? "E-postanız başarı ile doğrulandı" : "E-postanız doğrulanamadı";       
+
+            return RedirectToAction("Login");                                                      
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ForgotPassword() => View(new ForgotPasswordDTO());
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordDTO forgotPasswordDTO)
+        {
+            if (!ModelState.IsValid)
+                return View(forgotPasswordDTO);
+
+            await userService.SendPasswordResetMailAsync(forgotPasswordDTO.Email);
+
+            TempData["RegisterMessage"] = "Bu e-posta adresi kayıtlıysa şifre sıfırlama linki gönderilecektir.";
+            
+            return RedirectToAction("Login");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ResetPassword(Guid userId,string token) => View(new ResetPasswordDTO { UserId = userId, Token = token});
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDTO resetPasswordDTO)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(resetPasswordDTO);
+            }
+            var result = await userService.ResetPasswordAsync(resetPasswordDTO);
+
+            if (result.Succeeded) 
+            {
+                TempData["RegisterMessage"] = "Şifreniz başarılı bir şekilde sıfırlanmıştır.";
+                return RedirectToAction("Login");
+            }
+
+            result.AddToIdentityModelState(ModelState);
+            return View(resetPasswordDTO);
+            
+        }
+
     }
 }

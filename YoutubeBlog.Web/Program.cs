@@ -7,6 +7,7 @@ using YoutubeBlog.Data.Extensions;
 using YoutubeBlog.Entity.Entities;
 using YoutubeBlog.Service.Describers;
 using YoutubeBlog.Service.Extensions;
+using YoutubeBlog.Service.Helpers.Mails;
 using YoutubeBlog.Web.Filters.ArticleVisitors;
 using YoutubeBlog.Web.Filters.Exceptions;
 
@@ -54,6 +55,7 @@ builder.Services.AddIdentity<AppUser,AppRole>(opt =>
     opt.Password.RequireUppercase = true;
     opt.Password.RequireNonAlphanumeric = false;
     opt.Password.RequiredLength = 6;
+    opt.SignIn.RequireConfirmedEmail = true;
 }).AddRoleManager<RoleManager<AppRole>>()
   .AddErrorDescriber<CustomIdentityErrorDescriber>()
   .AddEntityFrameworkStores<AppDbContext>()
@@ -74,6 +76,8 @@ builder.Services.ConfigureApplicationCookie(config =>
     config.ExpireTimeSpan = TimeSpan.FromDays(7); // Set the cookie expiration time to 7 dayss
     config.AccessDeniedPath = new PathString("/Admin/Auth/AccessDenied");
 });
+
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();

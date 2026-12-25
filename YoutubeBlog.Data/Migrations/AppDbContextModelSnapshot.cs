@@ -342,6 +342,9 @@ namespace YoutubeBlog.Data.Migrations
                     b.Property<Guid?>("ImageId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -380,6 +383,7 @@ namespace YoutubeBlog.Data.Migrations
                             CreatedBy = "Admin",
                             CreatedDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageId = new Guid("35e32589-7554-43a3-9e82-c54fd2c642a0"),
+                            IsApproved = false,
                             IsDeleted = false,
                             Title = "ASP.NET Core Deneme Makalesi 1",
                             UserId = new Guid("c4d39c46-809c-420e-aa69-abcda1b198aa"),
@@ -393,6 +397,7 @@ namespace YoutubeBlog.Data.Migrations
                             CreatedBy = "Admin",
                             CreatedDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageId = new Guid("35e32589-7554-43a3-9e82-c54fd2c642a0"),
+                            IsApproved = false,
                             IsDeleted = false,
                             Title = "ASP.NET Core Deneme Makalesi 2",
                             UserId = new Guid("c4d39c46-809c-420e-aa69-abcda1b198aa"),
@@ -406,6 +411,7 @@ namespace YoutubeBlog.Data.Migrations
                             CreatedBy = "Admin",
                             CreatedDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageId = new Guid("35e32589-7554-43a3-9e82-c54fd2c642a0"),
+                            IsApproved = false,
                             IsDeleted = false,
                             Title = "ASP.NET Core Deneme Makalesi 3",
                             UserId = new Guid("d354d866-cb1b-48c6-b9f6-5d644ba1ad63"),

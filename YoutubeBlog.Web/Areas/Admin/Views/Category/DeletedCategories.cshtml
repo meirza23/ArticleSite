@@ -47,17 +47,22 @@
                         <td>@(string.IsNullOrWhiteSpace(category.DeletedBy) ? "-" : category.DeletedBy)</td>
                         <td>@(category.DeletedDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-success"
-                               asp-area="Admin" asp-controller="Category" asp-action="UndoDelete" asp-route-categoryId="@category.Id">
-                                <i class="bx bx-undo me-1"></i> Geri Al
-                            </a>
-                            <form asp-area="Admin" asp-controller="Category" asp-action="HardDelete" asp-route-categoryId="@category.Id"
-                                  method="post" class="d-inline"
-                                  data-confirm="Kategori kalıcı olarak silinecek, geri alınamaz.">
-                                <button type="submit" class="btn btn-sm btn-danger">
-                                    <i class="bx bx-trash"></i> Sil
+                            <form asp-area="Admin" asp-controller="Category" asp-action="UndoDelete" asp-route-categoryId="@category.Id"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bx bx-undo me-1"></i> Geri Al
                                 </button>
                             </form>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <form asp-area="Admin" asp-controller="Category" asp-action="HardDelete" asp-route-categoryId="@category.Id"
+                                      method="post" class="d-inline"
+                                      data-confirm="Kategori kalıcı olarak silinecek, geri alınamaz.">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bx bx-trash"></i> Sil
+                                    </button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }
