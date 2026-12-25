@@ -54,8 +54,9 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             return View(new ArticleAddDTO { Categories = categories });
         }
 
-        [ValidateAntiForgeryToken]
+        
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(ArticleAddDTO articleAddDTO)
         {
             var map = mapper.Map<Article>(articleAddDTO);

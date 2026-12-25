@@ -32,6 +32,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(UserProfileDTO userProfileDTO)
         {
             if (!ModelState.IsValid)

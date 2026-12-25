@@ -38,6 +38,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(UserAddDTO userAddDTO)
         {
             var (identityResult, validationResult) = await userService.CreateUserAsync(userAddDTO);
@@ -69,6 +70,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(UserUpdateDTO userUpdateDTO)
         {
             var (identityResult, validationResult) = await userService.UpdateUserAsync(userUpdateDTO);

@@ -55,6 +55,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(CategoryAddDTO categoryAddDTO)
         {
             var map = mapper.Map<Category>(categoryAddDTO);
@@ -98,6 +99,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(CategoryUpdateDTO categoryUpdateDTO)
         {
             var map = mapper.Map<Category>(categoryUpdateDTO);

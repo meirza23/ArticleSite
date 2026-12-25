@@ -44,8 +44,8 @@ namespace YoutubeBlog.Service.Services.Concretes
 
         public async Task<ArticleListDTO> GetAllByPagingAsync(Guid? categoryId,int currentPage = 1,int pageSize = 3, bool isAscending = false)
         {
-            pageSize = pageSize > 20 ? 20 : pageSize;
-            
+            pageSize = pageSize < 1 || pageSize > 20 ? 3 : pageSize;
+
             var articles = categoryId == null 
                 ? await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && a.IsApproved, a=> a.Category, i => i.Image, u=>u.User)
                 : await unitOfWork.GetRepository<Article>().GetAllAsync(a => a.CategoryId == categoryId && !a.IsDeleted && a.IsApproved, x=> x.Category, i => i.Image, u => u.User);
@@ -187,7 +187,7 @@ namespace YoutubeBlog.Service.Services.Concretes
 
         public async Task<ArticleListDTO> SearchAsync(string keyword, int currentPage = 1, int pageSize = 3, bool isAscending = false)
         {
-            pageSize = pageSize > 20 ? 20 : pageSize;
+            pageSize = pageSize < 1 || pageSize > 20 ? 3 : pageSize;
 
             var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && a.IsApproved && (a.Title.Contains(keyword) || a.Content.Contains(keyword) || a.Category.Name.Contains(keyword)),a => a.Category, i => i.Image, u => u.User);
                  

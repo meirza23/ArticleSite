@@ -5,7 +5,7 @@
 
     var avatar = !string.IsNullOrWhiteSpace(Model.ImageFileName)
         ? Url.Content("~/images/" + Model.ImageFileName)
-        : Url.Content("~/images/no-image.png");
+        : Url.Content("~/images/no-image.jpg");
 
     var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
 }
