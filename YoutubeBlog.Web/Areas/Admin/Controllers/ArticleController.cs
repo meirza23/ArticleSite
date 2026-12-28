@@ -64,7 +64,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
 
             var isEditor = User.IsInRole(RoleConsts.Admin) || User.IsInRole(RoleConsts.Moderator);
 
-            if (result.IsValid)
+            if (result.IsValid && ModelState.IsValid)
             {
                 await articleService.CreateArticleAsync(articleAddDTO);
                 
@@ -98,7 +98,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             var map = mapper.Map<Article>(articleUpdateDTO);
             var result = await validator.ValidateAsync(map);
 
-            if (result.IsValid)
+            if (result.IsValid && ModelState.IsValid)
             {
                 var oldTitle = await articleService.UpdateArticleAsync(articleUpdateDTO);
                 var message = oldTitle == articleUpdateDTO.Title

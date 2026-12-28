@@ -78,7 +78,8 @@
                     </div>
 
                     <label asp-for="Photo" class="form-label">Resim Seçiniz</label>
-                    <input asp-for="Photo" class="form-control" type="file" accept="image/*" />
+                    <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span asp-validation-for="Photo" class="text-danger small"></span>
 
                 </div>
             </div>
