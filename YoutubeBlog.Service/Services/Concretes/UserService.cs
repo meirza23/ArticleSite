@@ -11,6 +11,7 @@ using YoutubeBlog.Data.UnitOfWorks;
 using YoutubeBlog.Entity.DTOs.Users;
 using YoutubeBlog.Entity.Entities;
 using YoutubeBlog.Entity.Enums;
+using YoutubeBlog.Service.Extensions;
 using YoutubeBlog.Service.Helpers.Images;
 using YoutubeBlog.Service.Services.Abstractions;
 
@@ -263,6 +264,9 @@ namespace YoutubeBlog.Service.Services.Concretes
 
             if (user is null)
                 return Fail("Kullanıcı bulunamadı.");
+
+            if (httpContextAccessor.HttpContext.User.GetLoggedInUserId() == userId)
+                return Fail("Kendi hesabınızı silemezsiniz.");
 
             var favorites = await unitOfWork.GetRepository<FavoriteAuthor>()
             .GetAllAsync(x => x.AuthorId == userId);

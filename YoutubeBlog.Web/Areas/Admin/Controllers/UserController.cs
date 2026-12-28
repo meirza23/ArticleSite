@@ -99,7 +99,7 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
             if (result.Succeeded)
                 Success("Kullanıcı başarıyla silindi.");
             else
-                Error("Kullanıcı silinemedi.");
+                Error(result.Errors.First().Description);
 
             return RedirectToAction(nameof(Index));
         }
