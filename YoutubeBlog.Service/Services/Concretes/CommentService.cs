@@ -43,7 +43,7 @@ namespace YoutubeBlog.Service.Services.Concretes
                     comment.CreatedBy = $"{user.FirstName} {user.LastName}";
                     comment.IsApproved = principal.IsInRole("Admin") || principal.IsInRole("Moderator");
                 }
-            }
+            } 
 
             await unitOfWork.GetRepository<Comment>().AddAsync(comment);
             await unitOfWork.SaveAsync();
