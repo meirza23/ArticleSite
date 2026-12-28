@@ -13,7 +13,7 @@ $(document).on("click", "#saveCategoryBtn", function () {
     }
 
     $.ajax({
-        url: "/Admin/Category/AddAjax",
+        url: "/Panel/Category/AddAjax",
         type: "POST",
         data: { Name: name },
         success: function (res) {

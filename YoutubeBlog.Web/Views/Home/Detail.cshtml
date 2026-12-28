@@ -13,9 +13,31 @@
                             <img src="@Url.Content("~/images/" + (string.IsNullOrWhiteSpace(Model.Image?.FileName) ? "article-images/no-image.jpg" : Model.Image.FileName))" alt="@Model.Title">
                         </div>
                         <div class="down-content">
-                            <h4>@Model.Title</h4>
+                            <div class="post-head">
+                                <h4>@Model.Title</h4>
+
+                                @if (User.Identity?.IsAuthenticated != true)
+                                {
+                                    <a class="fav-btn" asp-area="Admin" asp-controller="Auth" asp-action="Login" title="Favorilere eklemek için giriş yap">
+                                        <i class="fa fa-heart-o"></i>
+                                    </a>
+                                }
+                                else if (Model.User.Id != User.GetLoggedInUserId())
+                                {
+                                    var isFavorite = ViewBag.IsFavorite == true;
+
+                                    <form asp-area="" asp-controller="Home" asp-action="ToggleFavorite" method="post">
+                                        <input type="hidden" name="authorId" value="@Model.User.Id" />
+                                        <input type="hidden" name="articleId" value="@Model.Id" />
+                                        <button type="submit" class="fav-btn @(isFavorite ? "active" : "")"
+                                                title="@(isFavorite ? "Yazarı favorilerden çıkar" : "Yazarı favorilere ekle")">
+                                            <i class="fa @(isFavorite ? "fa-heart" : "fa-heart-o")"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
                             <ul class="post-info">
-                                <li><i class="fa fa-user mr-1"></i> @Model.User.FirstName @Model.User.LastName</li>
+                                <li><i class="fa fa-user mr-1"></i> <a asp-controller="Home" asp-action="Index" asp-route-authorId="@Model.User.Id">@Model.User.FirstName @Model.User.LastName</a></li>
                                 <li><i class="fa fa-calendar mr-1"></i> @Model.CreatedDate.ToString("dd/MM/yyyy")</li>
                                 <li><i class="fa fa-eye mr-1"></i> @Model.ViewCount</li>
                             </ul>
@@ -25,7 +47,7 @@
                                     <div class="col-6">
                                         <ul class="post-tags">
                                             <li><i class="fa fa-tags"></i></li>
-                                            <li><a href="#">@Model.Category.Name</a></li>
+                                            <li><a asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.Category.Id">@Model.Category.Name</a></li>
                                         </ul>
                                     </div>
                                     <div class="col-6">

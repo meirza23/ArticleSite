@@ -68,10 +68,18 @@ namespace YoutubeBlog.Service.Services.Concretes
             return oldName;
         }
 
-        public async Task<string> SafeDeleteCategoryAsync(Guid categoryId)
+        public async Task<(bool success, string message)> SafeDeleteCategoryAsync(Guid categoryId)
         {
             var userEmail = User.GetLoggedInUserEmail();
             var category = await unitOfWork.GetRepository<Category>().GetByGuidAsync(categoryId);
+
+            if (category is null)
+                return ( false, "Kategori bulunamadı.");
+
+            var articleCount = await unitOfWork.GetRepository<Article>().CountAsync(x => x.CategoryId == categoryId);
+
+            if (articleCount > 0)                                                                      
+                return ( false, $"{category.Name} kategorisinde {articleCount} makale var (çöptekiler dahil), önce onları başka kategoriye taşıyın.");
 
             category.IsDeleted = true;
             category.DeletedDate = DateTime.Now;
@@ -80,7 +88,7 @@ namespace YoutubeBlog.Service.Services.Concretes
             await unitOfWork.GetRepository<Category>().UpdateAsync(category);
             await unitOfWork.SaveAsync();
 
-            return category.Name;
+            return (true, $"{category.Name} isimli kategori çöp kutusuna taşındı.");
         }
 
         public async Task<List<CategoryDTO>> GetAllCategoriesDeleted()

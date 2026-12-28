@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YoutubeBlog.Data.UnitOfWorks;
 using YoutubeBlog.Entity.DTOs.Comments;
@@ -12,23 +13,25 @@ namespace YoutubeBlog.Web.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger _logger;
+        private readonly IFavoriteService favoriteService;
         private readonly ICommentService commentService;
         private readonly IArticleService articleService;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IUnitOfWork unitOfWork;
 
-        public HomeController(ILogger<HomeController> logger, ICommentService commentService,IArticleService articleService,IHttpContextAccessor httpContextAccessor, IUnitOfWork unitOfWork)
+        public HomeController(ILogger<HomeController> logger, IFavoriteService favoriteService,ICommentService commentService,IArticleService articleService,IHttpContextAccessor httpContextAccessor, IUnitOfWork unitOfWork)
         {
             _logger = logger;
+            this.favoriteService = favoriteService;
             this.commentService = commentService;
             this.articleService = articleService;
             this.httpContextAccessor = httpContextAccessor;
             this.unitOfWork = unitOfWork;
         }
         [HttpGet]
-        public async Task<IActionResult> Index(Guid? categoryId, int currentPage = 1,int pageSize = 3,bool isAscending = false)
+        public async Task<IActionResult> Index(Guid? categoryId,Guid? authorId, int currentPage = 1,int pageSize = 3,bool isAscending = false)
         {
-            var articles = await articleService.GetAllByPagingAsync(categoryId, currentPage,pageSize,isAscending);
+            var articles = await articleService.GetAllByPagingAsync(categoryId, authorId ,currentPage,pageSize,isAscending);
 
 
 
@@ -55,6 +58,8 @@ namespace YoutubeBlog.Web.Controllers
         {
             var result = await articleService.GetArticleDetailForVisitorAsync(id);
             if (result is null) return NotFound();
+            ViewBag.IsFavorite = User.Identity?.IsAuthenticated == true
+            && await favoriteService.IsFavoriteAsync(result.User.Id);
 
             var ipAddress = httpContextAccessor.HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "bilinmiyor";
             var visitor = await unitOfWork.GetRepository<Visitor>().GetAsync(x => x.IpAddress == ipAddress);
@@ -98,6 +103,15 @@ namespace YoutubeBlog.Web.Controllers
 
 
             return RedirectToAction(nameof(Detail),new {id = commentAddDTO.ArticleId});
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleFavorite(Guid authorId, Guid articleId)
+        {
+            await favoriteService.ToggleFavoriteAsync(authorId);
+            return RedirectToAction(nameof(Detail), new { id = articleId });
         }
     }
 }

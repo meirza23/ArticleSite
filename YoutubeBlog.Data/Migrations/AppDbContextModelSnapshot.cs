@@ -532,6 +532,21 @@ namespace YoutubeBlog.Data.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("YoutubeBlog.Entity.Entities.FavoriteAuthor", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId", "AuthorId");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("FavoriteAuthor");
+                });
+
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.Image", b =>
                 {
                     b.Property<Guid>("Id")
@@ -729,6 +744,25 @@ namespace YoutubeBlog.Data.Migrations
                     b.Navigation("Article");
 
                     b.Navigation("Visitor");
+                });
+
+            modelBuilder.Entity("YoutubeBlog.Entity.Entities.FavoriteAuthor", b =>
+                {
+                    b.HasOne("YoutubeBlog.Entity.Entities.AppUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("YoutubeBlog.Entity.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("YoutubeBlog.Entity.Entities.AppUser", b =>

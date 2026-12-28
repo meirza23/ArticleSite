@@ -23,6 +23,7 @@ namespace YoutubeBlog.Service.Extensions
             services.AddScoped<IImageService, ImageService>();
             services.AddScoped<ICommentService, CommentService>();
             services.AddScoped<IMailService, MailService>();
+            services.AddScoped<IFavoriteService, FavoriteService>();
 
             services.AddHttpContextAccessor();
 

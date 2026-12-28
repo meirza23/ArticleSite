@@ -6,6 +6,7 @@ namespace YoutubeBlog.Entity.DTOs.Articles
     {
         public IList<Article> Articles { get; set; }
         public Guid? CategoryId { get; set; }
+        public Guid? AuthorId { get; set; } 
         public virtual int CurrentPage { get; set; } = 1;
         public virtual int PageSize { get; set; } = 3;
         public virtual int TotalCount { get; set; }

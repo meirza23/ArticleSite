@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using YoutubeBlog.Entity.Validations;
 
 namespace YoutubeBlog.Entity.DTOs.Users
 {
@@ -25,7 +26,7 @@ namespace YoutubeBlog.Entity.DTOs.Users
         [MinLength(6, ErrorMessage = "Yeni şifre en az 6 karakter olmalıdır.")]
         [DataType(DataType.Password)]
         public string? NewPassword { get; set; }
-
+        [ImageFile]
         public IFormFile? Photo { get; set; }
 
         public string? ImageFileName { get; set; }

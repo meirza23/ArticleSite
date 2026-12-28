@@ -123,8 +123,13 @@ namespace YoutubeBlog.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid categoryId)
         {
-            var title = await categoryService.SafeDeleteCategoryAsync(categoryId);
-            Success($"{title} isimli kategori başarıyla silindi.");
+            var (success, message) = await categoryService.SafeDeleteCategoryAsync(categoryId);
+
+            if (success)
+                Success(message);
+            else
+                toast.AddErrorToastMessage(message, new ToastrOptions { Title = "Silinemedi" });
+
             return RedirectToAction(nameof(Index));
         }
 

@@ -522,3 +522,46 @@ footer .copyright-text p,
 footer .copyright-text p a {
     text-transform: none;
 }
+
+/* Favori yazar butonu */
+.post-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+    .post-head h4 {
+        flex: 1;
+        min-width: 0;
+    }
+
+.fav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid #eee;
+    border-radius: 50%;
+    background: #fff;
+    color: #f48840;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+    .fav-btn:hover, .fav-btn.active {
+        background: #f48840;
+        color: #fff;
+    }
+
+.blog-posts .blog-post ul.post-info li a {
+    color: inherit;
+}
+
+    .blog-posts .blog-post ul.post-info li a:hover {
+        color: #f48840;
+    }

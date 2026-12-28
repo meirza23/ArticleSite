@@ -42,13 +42,15 @@ namespace YoutubeBlog.Service.Services.Concretes
                 throw new UnauthorizedAccessException();
         }
 
-        public async Task<ArticleListDTO> GetAllByPagingAsync(Guid? categoryId,int currentPage = 1,int pageSize = 3, bool isAscending = false)
+        public async Task<ArticleListDTO> GetAllByPagingAsync(Guid? categoryId,Guid? authorId,int currentPage = 1,int pageSize = 3, bool isAscending = false)
         {
             pageSize = pageSize < 1 || pageSize > 20 ? 3 : pageSize;
 
-            var articles = categoryId == null 
-                ? await unitOfWork.GetRepository<Article>().GetAllAsync(a => !a.IsDeleted && a.IsApproved, a=> a.Category, i => i.Image, u=>u.User)
-                : await unitOfWork.GetRepository<Article>().GetAllAsync(a => a.CategoryId == categoryId && !a.IsDeleted && a.IsApproved, x=> x.Category, i => i.Image, u => u.User);
+            var articles = await unitOfWork.GetRepository<Article>().GetAllAsync(
+    a => !a.IsDeleted && a.IsApproved
+        && (categoryId == null || a.CategoryId == categoryId)
+        && (authorId == null || a.UserId == authorId),
+    a => a.Category, i => i.Image, u => u.User);
 
             var sortedArticles = isAscending
                 ? articles.OrderBy(x => x.CreatedDate).Skip((currentPage - 1) * pageSize).Take(pageSize).ToList()
@@ -58,6 +60,7 @@ namespace YoutubeBlog.Service.Services.Concretes
             {
                 Articles = sortedArticles,
                 CategoryId = categoryId == null ? null : categoryId.Value,
+                AuthorId = authorId,
                 CurrentPage = currentPage,
                 PageSize = pageSize,
                 TotalCount = articles.Count,

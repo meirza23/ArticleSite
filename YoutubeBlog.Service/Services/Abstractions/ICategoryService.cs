@@ -15,7 +15,7 @@ namespace YoutubeBlog.Service.Services.Abstractions
         Task CreateCategoryAsync(CategoryAddDTO categoryAddDTO);
         Task<Category> GetCategoryByGuid(Guid id);
         Task<string> UpdateCategoryAsync(CategoryUpdateDTO categoryUpdateDTO);
-        Task<string> SafeDeleteCategoryAsync(Guid categoryId);
+        Task<(bool success, string message)> SafeDeleteCategoryAsync(Guid categoryId);
         Task<string> UndoDeleteCategoryAsync(Guid categoryId);
         Task<(bool success, string message)> HardDeleteCategoryAsync(Guid categoryId);
     }

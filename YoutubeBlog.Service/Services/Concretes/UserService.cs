@@ -264,6 +264,14 @@ namespace YoutubeBlog.Service.Services.Concretes
             if (user is null)
                 return Fail("Kullanıcı bulunamadı.");
 
+            var favorites = await unitOfWork.GetRepository<FavoriteAuthor>()
+            .GetAllAsync(x => x.AuthorId == userId);
+
+            foreach (var favorite in favorites)
+                await unitOfWork.GetRepository<FavoriteAuthor>().DeleteAsync(favorite);
+
+            await unitOfWork.SaveAsync();
+
             return await userManager.DeleteAsync(user);
         }
 
